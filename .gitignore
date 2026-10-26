@@ -1,10 +1,13 @@
 .env
 __pycache__/
 *.pyc
-catalog.db
+data/catalog.db
+# Rebrickable 수집 결과: scripts/collect_rebrickable.py로 다시 만듭니다
+data/rebrickable.db
+data/*.db.tmp
 logs/
 # 로컬 실험용, API 키 포함
 test.py
-# 제품 이미지 4.9GB: download_images.py로 다시 받습니다
-images/*
-!images/placeholder.svg
+# 제품 이미지 4.9GB: scripts/download_images.py로 다시 받습니다
+data/images/*
+!data/images/placeholder.svg

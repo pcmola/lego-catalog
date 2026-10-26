@@ -15,6 +15,22 @@ python server.py
 - 주소: http://127.0.0.1:4173
 - 종료: `Ctrl+C`
 
+## 폴더 구조
+
+```
+lego-catalog/
+├─ server.py            서버 진입점 (python server.py)
+├─ trace_log.py         서버 동작·검색 과정 로그
+├─ requirements.txt
+├─ .env / .env.example  Azure OpenAI 설정
+├─ web/                 화면 파일 (index.html, detail.html, app.js, detail.js, styles.css, favicon.svg)
+├─ scripts/             데이터 수집·갱신 스크립트 (collect_rebrickable.py, merge_rebrickable.py, download_images.py, validate_bricklink.py)
+├─ data/                rebrickable.db, products.json, catalog.db, images/
+└─ logs/traces/         검색·요청 trace 로그 (JSONL)
+```
+
+서버는 `web/`만 웹으로 제공하고, `/images/...` 요청은 `data/images/`에서 읽습니다. `data/`의 DB와 JSON, 루트의 `.env`와 코드는 웹으로 열리지 않습니다.
+
 ## 환경 설정
 
 `.env.example`을 참고해 `.env`를 만듭니다.
@@ -25,6 +41,7 @@ AZURE_OPENAI_API_KEY=
 OPENAI_API_VERSION=
 OPENAI_MODEL=          # 채팅 모델 배포 이름 (검색어 확장, AI 답변)
 OPENAI_EMBED_MODEL=    # 임베딩 모델 배포 이름 (예: text-embedding-3-large)
+REBRICKABLE_API_KEY=   # Rebrickable API 키 (rebrickable.com > Settings > API)
 ```
 
 | 설정 | 켜지는 기능 |
@@ -32,6 +49,7 @@ OPENAI_EMBED_MODEL=    # 임베딩 모델 배포 이름 (예: text-embedding-3-l
 | 없음 | 제품 번호·이름·테마 키워드 검색, 필터, 정렬 |
 | `OPENAI_MODEL` | 한국어 검색어를 영어 제품명·테마명으로 자동 확장, AI 답변(`/api/ask`) |
 | `OPENAI_EMBED_MODEL` | 의미 검색: 제품명에 검색어가 없어도 뜻이 가까운 제품을 함께 표시 |
+| `REBRICKABLE_API_KEY` | `scripts/collect_rebrickable.py`로 세트·테마·이미지 URL 수집 (데이터 갱신 시에만 필요) |
 
 ## 시스템 구성
 
@@ -47,7 +65,7 @@ flowchart LR
         Builder["임베딩 빌더<br/>(백그라운드 스레드)"]
     end
 
-    subgraph Storage["💾 catalog.db (SQLite)"]
+    subgraph Storage["💾 data/catalog.db (SQLite)"]
         Products[("products")]
         PEmb[("product_embeddings")]
         Cache[("search_expansions<br/>query_embeddings")]
@@ -68,13 +86,11 @@ flowchart LR
     Builder --> PEmb
     API --> PEmb
 
-    classDef client fill:#FFD43B,stroke:#17233F,color:#17233F
-    classDef server fill:#4C8DF6,stroke:#17233F,color:#FFFFFF
-    classDef db fill:#3FB97A,stroke:#17233F,color:#FFFFFF
-    classDef azure fill:#F25C54,stroke:#17233F,color:#FFFFFF
+    classDef client fill:#EEF2FF,stroke:#6366F1,color:#312E81
+    classDef server fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    classDef azure fill:#FFEDD5,stroke:#EA580C,color:#7C2D12
     class UI,Detail client
-    class API,Builder server
-    class Products,PEmb,Cache db
+    class API,Builder,Products,PEmb,Cache server
     class Chat,Embed azure
 ```
 
@@ -84,7 +100,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Q["🔎 검색어 입력<br/>예: 게임 관련 제품 알려줘"] --> Debounce["입력이 0.5초 멈추거나 Enter"]
+    Q(["🔎 검색어 입력<br/>예: 게임 관련 제품 알려줘"]) --> Debounce["입력이 0.5초 멈추거나 Enter"]
     Debounce --> Clean["불용어 제거 (제품, 알려줘 …)<br/>완성되지 않은 자음·모음 제거 (ㅇㄹ …)"]
     Clean --> Lang{"한국어?"}
 
@@ -105,22 +121,14 @@ flowchart TD
     Vec --> Merge
     Merge --> Filter["필터: 노출 제품 · 카테고리 · 연대 · 액세서리"]
     Filter --> Sort["정렬<br/>부품 순 정렬은 묶음 상품을 뒤로"]
-    Sort --> Result["📦 결과 카드"]
+    Sort --> Result(["📦 결과 카드"])
 
-    classDef input fill:#FFD43B,stroke:#17233F,color:#17233F
-    classDef step fill:#FFF8E7,stroke:#17233F,color:#17233F
-    classDef decision fill:#FFB3C1,stroke:#17233F,color:#17233F
-    classDef ai fill:#F25C54,stroke:#17233F,color:#FFFFFF
-    classDef keyword fill:#4C8DF6,stroke:#17233F,color:#FFFFFF
-    classDef vector fill:#9B5DE5,stroke:#17233F,color:#FFFFFF
-    classDef output fill:#3FB97A,stroke:#17233F,color:#FFFFFF
-    class Q input
-    class Debounce,Clean,First,Self,Merge,Filter,Sort step
-    class Lang,Num decision
-    class Expand ai
-    class KeyOR,KeyAND keyword
-    class Vec vector
-    class Result output
+    classDef step fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    classDef ai fill:#FFEDD5,stroke:#EA580C,color:#7C2D12
+    classDef done fill:#EEF2FF,stroke:#6366F1,color:#312E81
+    class Q,Debounce,Clean,Lang,Num,KeyOR,KeyAND,First,Self,Merge,Filter,Sort step
+    class Expand,Vec ai
+    class Result done
 ```
 
 ### 키워드 매칭
@@ -149,7 +157,7 @@ flowchart TD
 캐시 확인과 초기화:
 
 ```powershell
-python -X utf8 -c "import sqlite3; c=sqlite3.connect('catalog.db'); [print(r) for r in c.execute('SELECT query, terms FROM search_expansions ORDER BY query')]"
+python -X utf8 -c "import sqlite3; c=sqlite3.connect('data/catalog.db'); [print(r) for r in c.execute('SELECT query, terms FROM search_expansions ORDER BY query')]"
 ```
 
 ```sql
@@ -157,33 +165,35 @@ DELETE FROM search_expansions WHERE query = '겨';             -- 잘못된 확�
 DELETE FROM search_expansions; DELETE FROM query_embeddings;  -- 검색어 캐시 전체 초기화
 ```
 
-캐시를 지운 뒤에는 서버를 재시작해야 합니다. 서버 메모리의 캐시(`AUTO_SEARCH_CACHE`, `QUERY_EMBED_CACHE`)는 재시작 전까지 유지됩니다. VS Code의 SQLite Viewer 확장이나 DB Browser for SQLite로 `catalog.db`를 열어 표로 볼 수도 있습니다.
+캐시를 지운 뒤에는 서버를 재시작해야 합니다. 서버 메모리의 캐시(`AUTO_SEARCH_CACHE`, `QUERY_EMBED_CACHE`)는 재시작 전까지 유지됩니다. VS Code의 SQLite Viewer 확장이나 DB Browser for SQLite로 `data/catalog.db`를 열어 표로 볼 수도 있습니다.
 
 ## 데이터 흐름
 
 ```mermaid
 flowchart LR
-    RB[("%TEMP%\rb.db<br/>Rebrickable export")] -->|merge_rebrickable.py| JSON["products.json"]
-    IMG["Brickset · Rebrickable<br/>이미지 URL"] -->|download_images.py| Images["images/"]
+    API(["Rebrickable API v3<br/>세트 · 테마 · 이미지 URL"]) -->|scripts/collect_rebrickable.py| RB[("data/rebrickable.db")]
+    CSV(["Rebrickable 다운로드 CSV<br/>inventories · inventory_sets"]) -->|scripts/collect_rebrickable.py| RB
+    RB -->|scripts/merge_rebrickable.py| JSON["data/products.json"]
+    RB -->|"scripts/download_images.py<br/>공식 이미지 URL 우선, 없으면 Brickset"| Images["data/images/"]
     Images --> JSON
-    JSON -->|"server.py 시작 시<br/>JSON이 DB보다 최신이면 재생성"| DB[("catalog.db<br/>products")]
-    BL["BrickLink<br/>제품 페이지"] -->|validate_bricklink.py| Visible["visible_yn"]
+    JSON -->|"server.py 시작 시<br/>JSON이 DB보다 최신이면 재생성"| DB[("data/catalog.db<br/>products")]
+    BL(["BrickLink<br/>제품 페이지"]) -->|scripts/validate_bricklink.py| Visible["visible_yn"]
     Visible --> DB
     RB -->|"server.py 시작 시"| Bundle["bundle_sets<br/>image_source"]
     Bundle --> DB
     DB -->|"백그라운드 임베딩"| Emb[("product_embeddings")]
 
-    classDef source fill:#FFD43B,stroke:#17233F,color:#17233F
-    classDef script fill:#4C8DF6,stroke:#17233F,color:#FFFFFF
-    classDef store fill:#3FB97A,stroke:#17233F,color:#FFFFFF
-    classDef derived fill:#9B5DE5,stroke:#17233F,color:#FFFFFF
-    class RB,IMG,BL source
-    class JSON,Images store
-    class DB,Emb store
+    classDef source fill:#EEF2FF,stroke:#6366F1,color:#312E81
+    classDef store fill:#DCFCE7,stroke:#16A34A,color:#14532D
+    classDef derived fill:#FFEDD5,stroke:#EA580C,color:#7C2D12
+    class API,CSV,BL source
+    class RB,JSON,Images,DB,Emb store
     class Visible,Bundle derived
 ```
 
-> **주의:** `visible_yn`(BrickLink 검증 결과)은 `catalog.db`에만 있고 `products.json`에는 없습니다. `products.json`을 수정해 DB보다 최신이 되면 서버 시작 시 DB가 재생성되면서 모든 제품이 숨겨집니다. 이 경우 `validate_bricklink.py`를 다시 실행해야 합니다. JSON을 직접 고칠 때는 DB에도 같은 변경을 반영하고, DB 수정 시각이 더 최신인지 확인하세요.
+- Rebrickable API에는 전체 인벤토리를 한 번에 받는 기능이 없어서, 묶음 구성(`inventories`, `inventory_sets`)만 Rebrickable이 공개하는 다운로드 CSV를 씁니다. 키는 필요 없습니다.
+- 제품 페이지 HTML을 읽는 스크래핑은 BrickLink 존재 여부 검증(`validate_bricklink.py`)과 상세 화면의 BrickLink 링크 확인에만 남아 있습니다. Rebrickable 링크는 `rebrickable.db`에 세트가 있는지로 판단합니다.
+- `products.json`이 DB보다 최신이라 DB를 재생성할 때도 `visible_yn`, `bundle_sets`, `image_source`는 기존 DB 값을 보존합니다. 새로 추가된 제품만 `visible_yn = 0`으로 시작하므로, 새 제품을 보이게 하려면 `validate_bricklink.py`를 실행합니다.
 
 ## 데이터 구조
 
@@ -204,28 +214,39 @@ flowchart LR
 
 - 컬럼 설명은 `column_comments` 테이블에도 기록됩니다. 새 컬럼을 추가할 때는 반드시 `server.py`의 `COLUMN_COMMENTS`에도 설명을 추가합니다.
 - `pieces`는 JSON을 가져올 때 `normalize_pieces()`로 정규화합니다. 원본의 `5,195 pcs`, `291.0 pcs`, `-1.0 pcs` 같은 값이 정렬을 틀어지게 하기 때문입니다.
-- `bundle_sets`는 서버 시작 시 Rebrickable 인벤토리(`inventory_sets`)로 계산합니다. "세트 + 보관함"처럼 하위 세트가 1개인 구성은 묶음으로 보지 않습니다.
+- `bundle_sets`는 서버 시작 시 `data/rebrickable.db`의 인벤토리(`inventory_sets`)로 계산합니다. "세트 + 보관함"처럼 하위 세트가 1개인 구성은 묶음으로 보지 않습니다.
 - 목록 API는 `visible_yn = 1`인 제품만 반환하므로, 화면 로딩 중 외부 링크를 제품별로 확인하지 않습니다.
 
 ## 데이터 갱신
 
-Rebrickable export(`%TEMP%\rb.db`)로 `products.json`을 갱신합니다.
+`.env`에 `REBRICKABLE_API_KEY`를 넣은 뒤 아래 순서로 실행합니다.
+
+**1. Rebrickable 수집**: API v3로 테마와 세트 전체(약 26페이지)를 받고, 묶음 구성 CSV를 내려받아 `data/rebrickable.db`를 만듭니다. Rebrickable 요청 한도에 맞춰 초당 1회 정도로 호출하고, 429 응답을 받으면 기다렸다가 다시 시도합니다. 수집이 끝나야 기존 DB를 교체하므로 중간에 실패해도 이전 데이터가 남습니다.
 
 ```powershell
-python merge_rebrickable.py
+python scripts/collect_rebrickable.py
 ```
 
-이미지를 다시 다운로드합니다. Brickset·Rebrickable 후보 URL 순서로 시도하고, 가져오지 못한 이미지는 placeholder로 표시됩니다.
+**2. 제품 데이터 병합**: `data/rebrickable.db`로 `data/products.json`을 갱신합니다.
 
 ```powershell
-python download_images.py
+python scripts/merge_rebrickable.py
 ```
 
-BrickLink 제품 페이지 존재 여부를 검증합니다. 서버를 종료한 뒤 실행하며, 결과는 `products.visible_yn`에 저장됩니다.
+**3. 이미지 다운로드**: Rebrickable API가 알려준 공식 이미지 URL을 먼저 쓰고, 없으면 Brickset 이미지 서버를 시도합니다. 가져오지 못한 이미지는 placeholder로 표시됩니다. 이미 받은 이미지는 건너뜁니다.
 
 ```powershell
-python validate_bricklink.py
+python scripts/download_images.py
 ```
+
+**4. BrickLink 검증**: 서버를 종료한 뒤 실행합니다. 결과는 `products.visible_yn`에 저장됩니다. 시작할 때 `products.json`의 최신 이미지 정보를 DB에 먼저 반영하므로, 이미지 수집 직후 서버를 켜지 않고 바로 실행해도 됩니다.
+
+```powershell
+python scripts/validate_bricklink.py                # 전체 제품 (약 3만 개, 오래 걸림)
+python scripts/validate_bricklink.py --only-hidden  # 숨겨진 제품 중 이미지가 있는 것만
+```
+
+`--only-hidden`은 이미 보이는 제품은 다시 확인하지 않습니다. 새 제품을 추가했거나 이미지를 새로 받은 뒤에 쓰기 좋습니다. 이미 보이는 제품의 BrickLink 페이지가 사라졌는지까지 확인하려면 전체 검증을 실행합니다.
 
 ## 화면 기능
 
@@ -241,13 +262,14 @@ python validate_bricklink.py
 | 파일 | 역할 |
 | --- | --- |
 | `server.py` | 정적 파일 서버, SQLite 초기화, 제품 검색 API, 의미 검색·검색어 확장, AI 답변, 링크 확인 |
-| `app.js` | 검색·필터·정렬·페이지네이션·카드 렌더링 |
-| `index.html`, `styles.css` | 카탈로그 화면 구조와 스타일 |
-| `detail.html`, `detail.js` | 제품 상세 화면 |
-| `merge_rebrickable.py` | Rebrickable export와 기존 제품 데이터 병합 |
-| `download_images.py` | 제품 이미지 다운로드 및 placeholder 처리 |
-| `validate_bricklink.py` | BrickLink 제품 페이지 검증, `visible_yn` 갱신 |
 | `trace_log.py` | 서버 동작 및 검색 과정 로그 기록 |
+| `web/app.js` | 검색·필터·정렬·페이지네이션·카드 렌더링 |
+| `web/index.html`, `web/styles.css` | 카탈로그 화면 구조와 스타일 |
+| `web/detail.html`, `web/detail.js` | 제품 상세 화면 |
+| `scripts/collect_rebrickable.py` | Rebrickable API v3·다운로드 CSV 수집, `data/rebrickable.db` 생성 |
+| `scripts/merge_rebrickable.py` | `data/rebrickable.db`와 기존 제품 데이터 병합 |
+| `scripts/download_images.py` | Rebrickable 공식 이미지 URL·Brickset 이미지 다운로드, placeholder 처리 |
+| `scripts/validate_bricklink.py` | BrickLink 제품 페이지 검증, `visible_yn` 갱신 |
 
 ## 문제 해결
 
@@ -273,4 +295,4 @@ python server.py
 
 ### 데이터베이스 스키마를 갱신할 때
 
-서버가 시작되면 `catalog.db`의 필수 컬럼을 확인하고, 필요한 경우 `products.json`을 기준으로 자동 재생성합니다. 재생성하면 `visible_yn`이 초기화되므로 위의 주의 사항을 참고하세요.
+서버가 시작되면 `catalog.db`의 필수 컬럼을 확인하고, 필요한 경우 `products.json`을 기준으로 자동 재생성합니다. 재생성할 때 `visible_yn`, `bundle_sets`, `image_source`는 기존 값을 보존합니다.

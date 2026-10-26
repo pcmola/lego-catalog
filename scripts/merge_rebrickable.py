@@ -1,13 +1,13 @@
 import json
-import os
 import sqlite3
 from datetime import date
 from pathlib import Path
 from urllib.parse import quote
 
-ROOT = Path(__file__).resolve().parent
-SOURCE = Path(os.environ['TEMP']) / 'rb.db'
-PRODUCTS = ROOT / 'products.json'
+ROOT = Path(__file__).resolve().parent.parent
+# scripts/collect_rebrickable.py가 Rebrickable API로 만든 DB입니다.
+SOURCE = ROOT / 'data' / 'rebrickable.db'
+PRODUCTS = ROOT / 'data' / 'products.json'
 
 def bricklink_url(number):
     return f'https://www.bricklink.com/v2/catalog/catalogitem.page?S={quote(str(number))}'
@@ -16,6 +16,8 @@ def era(year):
     return 'classic' if year < 1980 else '80s' if year < 1990 else '90s' if year < 2000 else '2000s' if year < 2010 else '2010s' if year < 2020 else '2020s'
 
 existing = {item['number']: item for item in json.loads(PRODUCTS.read_text(encoding='utf-8'))}
+if not SOURCE.is_file():
+    raise SystemExit(f'{SOURCE}가 없습니다. 먼저 python scripts/collect_rebrickable.py를 실행해 주세요.')
 db = sqlite3.connect(SOURCE)
 themes = dict(db.execute('select id, name from themes').fetchall())
 rows = db.execute('select set_num, name, year, theme_id, num_parts, img_url from sets').fetchall()
@@ -55,5 +57,8 @@ for number, old in existing.items():
 
 output = sorted(merged.values(), key=lambda item: (int(item.get('year') or 0), item['number']))
 PRODUCTS.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding='utf-8')
-print(f'merged {len(existing):,} existing + {len(rows):,} Rebrickable = {len(output):,}')
-print('2020s:', sum(item['year'] >= 2020 for item in output))
+added = len(set(item['number'] for item in output) - set(existing))
+print(f'병합 완료: 기존 제품 {len(existing):,}개 + Rebrickable 세트 {len(rows):,}개 → 합계 {len(output):,}개를 data/products.json에 저장했습니다.')
+print(f'  - 새로 추가된 제품: {added:,}개 (BrickLink 검증 전이라 화면에는 아직 보이지 않음)')
+print(f'  - 2020년대 제품: {sum(item["year"] >= 2020 for item in output):,}개')
+print('다음 단계: python scripts/download_images.py → python scripts/validate_bricklink.py')

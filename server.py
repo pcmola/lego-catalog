@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import posixpath
 import re
 import sqlite3
 import threading
@@ -22,8 +23,12 @@ except ImportError:
     np = None
 
 ROOT = Path(__file__).resolve().parent
-DB_PATH = ROOT / 'catalog.db'
-JSON_PATH = ROOT / 'products.json'
+WEB_DIR = ROOT / 'web'
+DATA_DIR = ROOT / 'data'
+DB_PATH = DATA_DIR / 'catalog.db'
+JSON_PATH = DATA_DIR / 'products.json'
+# scripts/collect_rebrickable.py가 Rebrickable API로 수집한 세트·테마·묶음 구성입니다.
+REBRICKABLE_DB = DATA_DIR / 'rebrickable.db'
 LINK_CACHE = {}
 STOPWORDS = {'찾아줘', '찾아', '검색', '제품', '추천해줘', '추천', '해줘', '보여줘', '알려줘', '좀', '줘', 'recommend', 'recommended', 'an', 'a', 'the', 'for', 'product', 'products', 'set', 'sets'}
 AUTO_SEARCH_CACHE = {}
@@ -325,7 +330,7 @@ def has_local_image(value):
     if not image or 'placeholder' in image.lower():
         return False
     if image.startswith('/images/'):
-        return (ROOT / image.lstrip('/')).is_file()
+        return (DATA_DIR / image.lstrip('/')).is_file()
     return True
 
 def refresh_bundle_sets(db):
@@ -333,12 +338,11 @@ def refresh_bundle_sets(db):
     columns = {row[1] for row in db.execute('PRAGMA table_info(products)').fetchall()}
     if 'bundle_sets' not in columns:
         db.execute('ALTER TABLE products ADD COLUMN bundle_sets INTEGER NOT NULL DEFAULT 0')
-    source_db = Path(os.environ.get('TEMP', '')) / 'rb.db'
-    if not source_db.is_file():
+    if not REBRICKABLE_DB.is_file():
         db.commit()
         return
     try:
-        source = sqlite3.connect(source_db)
+        source = sqlite3.connect(REBRICKABLE_DB)
         # 세트 1개 + 보관함·판촉품 구성은 묶음으로 보지 않도록 하위 세트 수량이 2개 이상인 것만 셉니다.
         bundles = source.execute('''SELECT i.set_num, SUM(s.quantity) FROM inventories i
           JOIN inventory_sets s ON s.inventory_id = i.id
@@ -351,20 +355,28 @@ def refresh_bundle_sets(db):
     db.executemany('UPDATE products SET bundle_sets = ? WHERE number = ?', [(count, number) for number, count in bundles])
     db.commit()
 
+def rebrickable_has_set(number):
+    if not REBRICKABLE_DB.is_file():
+        return False
+    source = sqlite3.connect(REBRICKABLE_DB)
+    found = source.execute('SELECT 1 FROM sets WHERE set_num = ?', (number,)).fetchone() is not None
+    source.close()
+    return found
+
 def refresh_image_sources(db):
-    source_db = Path(os.environ.get('TEMP', '')) / 'rb.db'
-    rebrickable_numbers = set()
-    if source_db.is_file():
-        try:
-            source = sqlite3.connect(source_db)
-            rebrickable_numbers = {
-                row[0] for row in source.execute(
-                    "SELECT set_num FROM sets WHERE img_url IS NOT NULL AND trim(img_url) != ''"
-                ).fetchall()
-            }
-            source.close()
-        except sqlite3.Error:
-            pass
+    # 수집 DB가 없을 때 그대로 진행하면 모든 출처가 brickset_or_bricklink로 덮어써지므로 기존 값을 유지합니다.
+    if not REBRICKABLE_DB.is_file():
+        return
+    try:
+        source = sqlite3.connect(REBRICKABLE_DB)
+        rebrickable_numbers = {
+            row[0] for row in source.execute(
+                "SELECT set_num FROM sets WHERE img_url IS NOT NULL AND trim(img_url) != ''"
+            ).fetchall()
+        }
+        source.close()
+    except sqlite3.Error:
+        return
     for row in db.execute('SELECT number,image FROM products').fetchall():
         image = str(row['image'] or '').strip()
         if not has_local_image(image):
@@ -433,6 +445,11 @@ def init_db():
     db = connect()
     ensure_column_comments(db)
     ensure_search_tables(db)
+    # BrickLink 검증 결과·묶음 구성·이미지 출처는 products.json에 없을 수 있으므로, 재생성 전에 읽어 두었다가 다시 적용합니다.
+    try:
+        previous = {row[0]: row for row in db.execute('SELECT number, visible_yn, bundle_sets, image_source FROM products').fetchall()}
+    except sqlite3.OperationalError:
+        previous = {}
     db.executescript('''
       DROP TABLE IF EXISTS products;
       CREATE TABLE products (
@@ -458,8 +475,9 @@ def init_db():
     db.executemany('''INSERT INTO products
       (number,title,theme,year,era,pieces,aliases,image,api_source,image_source,bricklink_url,visible_yn,number_sort)
       VALUES (:number,:title,:theme,:year,:era,:pieces,:aliases,:image,:api_source,:image_source,:bricklink_url,:visible_yn,:number_sort)''', [
-        {**item, 'theme': item.get('theme', ''), 'year': item.get('year', 0), 'era': item.get('era', 'recent'), 'pieces': normalize_pieces(item.get('pieces')), 'aliases': item.get('aliases', ''), 'image': item.get('image', ''), 'api_source': item.get('api_source', item.get('source', 'rebrickable')), 'image_source': item.get('image_source', 'unknown_existing'), 'bricklink_url': item.get('bricklink_url') or bricklink_url(item.get('number', '')), 'visible_yn': int(item.get('visible_yn', 0)), 'number_sort': number_sort(item.get('number', ''))} for item in products
+        {**item, 'theme': item.get('theme', ''), 'year': item.get('year', 0), 'era': item.get('era', 'recent'), 'pieces': normalize_pieces(item.get('pieces')), 'aliases': item.get('aliases', ''), 'image': item.get('image', ''), 'api_source': item.get('api_source', item.get('source', 'rebrickable')), 'image_source': item.get('image_source') or (previous[item['number']]['image_source'] if item.get('number') in previous else 'unknown_existing'), 'bricklink_url': item.get('bricklink_url') or bricklink_url(item.get('number', '')), 'visible_yn': int(previous[item['number']]['visible_yn'] if item.get('number') in previous else item.get('visible_yn', 0)), 'number_sort': number_sort(item.get('number', ''))} for item in products
     ])
+    db.executemany('UPDATE products SET bundle_sets = ? WHERE number = ?', [(row['bundle_sets'], number) for number, row in previous.items()])
     db.commit()
     refresh_bundle_sets(db)
     db.close()
@@ -472,6 +490,17 @@ class CatalogHandler(SimpleHTTPRequestHandler):
         if self.path.startswith('/images/'):
             self.send_header('Cache-Control', 'public, max-age=604800, immutable')
         super().end_headers()
+
+    def translate_path(self, path):
+        # 화면 파일은 web/에서, '/images/...' 제품 이미지는 data/images/에서 제공합니다.
+        # '..'를 먼저 정리해야 '/images/../catalog.db' 같은 요청이 data/ 안의 다른 파일에 닿지 않습니다.
+        if posixpath.normpath(unquote(urlparse(path).path)).startswith('/images/'):
+            web_directory, self.directory = self.directory, str(DATA_DIR)
+            try:
+                return super().translate_path(path)
+            finally:
+                self.directory = web_directory
+        return super().translate_path(path)
 
     def do_GET(self):
         parsed = urlparse(self.path)
@@ -488,19 +517,16 @@ class CatalogHandler(SimpleHTTPRequestHandler):
 
     def send_link_status(self, number):
         if number not in LINK_CACHE:
-            urls = {
-                'bricklink': f'https://www.bricklink.com/v2/catalog/catalogitem.page?S={quote(number)}',
-                'rebrickable': f'https://rebrickable.com/sets/{quote(number)}/',
-            }
             status = {}
-            for name, url in urls.items():
-                try:
-                    request = Request(url, headers={'User-Agent': 'LEGO-Catalog-Link-Checker/1.0'})
-                    with urlopen(request, timeout=8) as response:
-                        body = response.read(12000).decode('utf-8', errors='ignore').lower()
-                        status[name] = response.status == 200 and 'page not found' not in body and '404' not in body[:5000]
-                except Exception:
-                    status[name] = False
+            try:
+                request = Request(bricklink_url(number), headers={'User-Agent': 'LEGO-Catalog-Link-Checker/1.0'})
+                with urlopen(request, timeout=8) as response:
+                    body = response.read(12000).decode('utf-8', errors='ignore').lower()
+                    status['bricklink'] = response.status == 200 and 'page not found' not in body and '404' not in body[:5000]
+            except Exception:
+                status['bricklink'] = False
+            # Rebrickable은 API로 수집해 둔 DB에 세트가 있으면 페이지도 있으므로 접속해 보지 않습니다.
+            status['rebrickable'] = rebrickable_has_set(number)
             LINK_CACHE[number] = status
         self.send_json(LINK_CACHE[number])
 
@@ -738,7 +764,7 @@ if __name__ == '__main__':
         # 새 제품만 임베딩하므로 보통 바로 끝나며, 첫 실행에도 서버는 기다리지 않고 시작합니다.
         threading.Thread(target=build_product_embeddings, daemon=True).start()
         step('http_server', 'http://127.0.0.1:4173')
-        httpd = ThreadingHTTPServer(('127.0.0.1', 4173), lambda *args, **kwargs: CatalogHandler(*args, directory=str(ROOT), **kwargs))
+        httpd = ThreadingHTTPServer(('127.0.0.1', 4173), lambda *args, **kwargs: CatalogHandler(*args, directory=str(WEB_DIR), **kwargs))
         browser_url = 'http://127.0.0.1:4173'
         print(f'Opening browser: {browser_url}', flush=True)
         threading.Timer(0.2, webbrowser.open_new_tab, args=(browser_url,)).start()

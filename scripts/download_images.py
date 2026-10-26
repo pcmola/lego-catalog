@@ -1,16 +1,21 @@
-"""제품 이미지 수집기. 직접 이미지 URL을 먼저 시도하고, 실패하면 제품 화면의 og:image를 확인한다."""
+"""제품 이미지 수집기. Rebrickable API가 알려준 공식 이미지 URL을 먼저 쓰고, 없으면 Brickset 이미지 서버를 시도한다.
+
+제품 페이지 HTML을 읽는 스크래핑은 하지 않는다. 이미지 URL은 scripts/collect_rebrickable.py가 만든 data/rebrickable.db에서 읽는다.
+"""
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from html import unescape
 from pathlib import Path
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 import json
+import sqlite3
 import re
 import sys
 import hashlib
 
-ROOT = Path(__file__).resolve().parent
-IMAGE_DIR = ROOT / 'images'
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / 'data'
+IMAGE_DIR = DATA_DIR / 'images'
+REBRICKABLE_DB = DATA_DIR / 'rebrickable.db'
 PLACEHOLDER = '/images/placeholder.svg'
 TIMEOUT = 15
 GENERIC_IMAGE_SHA256 = {
@@ -79,62 +84,19 @@ def fetch(url, image_only=True):
             raise ValueError('not an image')
         return data
 
-def page_image_candidates(number):
-    """Read product-page image URLs, including BrickLink's rendered catalog page."""
-    pages = [
-        f'https://www.bricklink.com/v2/catalog/catalogitem.page?S={quote(number)}',
-        f'https://brickset.com/sets/{quote(number)}',
-    ]
-    patterns = [
-        # BrickLink's Large Images control uses the legacy SL image URL.
-        r"(?:strLegacyLargeImgUrl|strMainLImgUrl)\s*:\s*['\"]([^'\"]+)",
-        r"strMainSImgUrl\s*:\s*['\"]([^'\"]+)",
-        r"(?:url|src)\s*[:=]\s*['\"](//img\.bricklink\.com/[^'\"]+)",
-        r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)',
-        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image',
-    ]
-    found = []
-    for page in pages:
-        try:
-            html = fetch(page, image_only=False).decode('utf-8', errors='ignore')
-        except Exception:
-            continue
-        for pattern in patterns:
-            for match in re.findall(pattern, html, re.I):
-                url = unescape(match)
-                if url.startswith('//'):
-                    url = 'https:' + url
-                if url.startswith('http') and url not in found:
-                    found.append(url)
-    return found
-
-def collect(item):
+def collect(item, rebrickable_images):
     number = item['number']
     filename = safe_name(number)
     target = IMAGE_DIR / filename
-    # The earliest Weetabix items often return a generic Brickset logo from
-    # the direct image endpoint. Always refresh these from the catalog page.
-    page_first = number.startswith('00-')
     existing_data = target.read_bytes() if target.exists() else None
-    needs_upgrade = bool(existing_data and valid_image_file(target) and not generic_image(existing_data) and not high_quality_bytes(existing_data))
-    if target.exists() and valid_image_file(target) and not generic_image(target.read_bytes()) and not needs_upgrade and not page_first:
+    usable = bool(existing_data and valid_image_bytes(existing_data, 'image/jpeg') and not generic_image(existing_data))
+    needs_upgrade = usable and not high_quality_bytes(existing_data)
+    if usable and not needs_upgrade:
         return number, f'/images/{filename}', 'cached'
-    if page_first:
-        for url in page_image_candidates(number):
-            try:
-                target.write_bytes(fetch(url))
-                return number, f'/images/{filename}', image_source_from_url(url)
-            except Exception:
-                pass
-    direct_candidates = [
+    candidates = [url for url in (
+        rebrickable_images.get(number),
         f'https://images.brickset.com/sets/images/{quote(number)}.jpg',
-        f'https://cdn.rebrickable.com/media/sets/{quote(number)}.jpg',
-    ]
-    page = f'https://brickset.com/sets/{quote(number)}'
-    page_candidates = page_image_candidates(number) if needs_upgrade or page_first else []
-    candidates = page_candidates + direct_candidates if needs_upgrade else direct_candidates
-    if not needs_upgrade:
-        candidates += page_image_candidates(number)
+    ) if url]
     for url in candidates:
         try:
             data = fetch(url)
@@ -146,7 +108,7 @@ def collect(item):
             return number, f'/images/{filename}', image_source_from_url(url)
         except Exception:
             pass
-    if needs_upgrade and existing_data:
+    if needs_upgrade:
         return number, f'/images/{filename}', 'lowres_kept'
     return number, PLACEHOLDER, 'placeholder'
 
@@ -161,11 +123,16 @@ def image_source_from_url(url):
     return 'unknown_download'
 
 def main():
-    products_path = ROOT / 'products.json'
+    products_path = DATA_DIR / 'products.json'
     products = json.loads(products_path.read_text(encoding='utf-8'))
     IMAGE_DIR.mkdir(parents=True, exist_ok=True)
+    if not REBRICKABLE_DB.is_file():
+        raise SystemExit(f'{REBRICKABLE_DB}가 없습니다. 먼저 python scripts/collect_rebrickable.py를 실행해 주세요.')
+    source = sqlite3.connect(REBRICKABLE_DB)
+    rebrickable_images = dict(source.execute("SELECT set_num, img_url FROM sets WHERE img_url IS NOT NULL AND img_url != ''").fetchall())
+    source.close()
     results = {}
-    counters = {'cached': 0, 'direct': 0, 'page': 0, 'upgraded': 0, 'lowres_kept': 0, 'placeholder': 0, 'brickset': 0, 'rebrickable': 0, 'bricklink': 0, 'unknown_download': 0}
+    counters = {'cached': 0, 'lowres_kept': 0, 'placeholder': 0, 'brickset': 0, 'rebrickable': 0, 'unknown_download': 0}
     workers = int(sys.argv[1]) if len(sys.argv) > 1 else 16
     filter_arg = sys.argv[2] if len(sys.argv) > 2 else None
     min_year = None if filter_arg in (None, 'remote', 'lowres') else int(filter_arg)
@@ -183,7 +150,7 @@ def main():
     results = {item['number']: item.get('image', PLACEHOLDER) for item in products}
     image_sources = {item['number']: item.get('image_source', 'unknown_existing') for item in products}
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [pool.submit(collect, item) for item in selected]
+        futures = [pool.submit(collect, item, rebrickable_images) for item in selected]
         for index, future in enumerate(as_completed(futures), 1):
             number, local_path, source = future.result()
             results[number] = local_path
@@ -193,16 +160,33 @@ def main():
             counters[source] += 1
             if index % 250 == 0 or index == len(selected):
                 print(
-                    f'images {index:,}/{len(selected):,} direct={counters["direct"]:,} '
-                    f'page={counters["page"]:,} upgraded={counters["upgraded"]:,} '
-                    f'lowres_kept={counters["lowres_kept"]:,} placeholder={counters["placeholder"]:,}',
+                    f'이미지 확인 {index:,}/{len(selected):,} · '
+                    f'새로 받음 {counters["rebrickable"] + counters["brickset"]:,} '
+                    f'(Rebrickable {counters["rebrickable"]:,}, Brickset {counters["brickset"]:,}) · '
+                    f'저해상도 유지 {counters["lowres_kept"]:,} · 이미지 없음 {counters["placeholder"]:,}',
                     flush=True,
                 )
     for item in products:
         item['image'] = results.get(item['number'], PLACEHOLDER)
         item['image_source'] = image_sources.get(item['number'], 'unknown_existing')
     products_path.write_text(json.dumps(products, ensure_ascii=False, indent=2), encoding='utf-8')
-    print(f'IMAGE_DB_UPDATED {len(products):,} {counters}', flush=True)
+    print_summary(len(products), counters)
+
+def print_summary(total, counters):
+    downloaded = counters['rebrickable'] + counters['brickset'] + counters['unknown_download']
+    lines = [
+        f'이미지 수집 완료: 전체 {total:,}개를 확인하고 결과를 data/products.json에 저장했습니다.',
+        f'  - 기존 이미지 그대로 사용 (cached): {counters["cached"]:,}',
+        f'  - 새로 받거나 고해상도로 교체: {downloaded:,} (Rebrickable {counters["rebrickable"]:,}, Brickset {counters["brickset"]:,})',
+        f'  - 저해상도 이미지 유지 (lowres_kept): {counters["lowres_kept"]:,}  ← 더 좋은 이미지를 찾지 못함',
+        f'  - 이미지 없음, 대체 이미지로 표시 (placeholder): {counters["placeholder"]:,}  ← 주로 부품 박스·굿즈',
+    ]
+    if counters['unknown_download']:
+        lines.append(f'  - 출처를 알 수 없는 다운로드 (unknown_download): {counters["unknown_download"]:,}')
+    if downloaded:
+        lines.append('다음 단계: 새 이미지가 생긴 제품을 화면에 보이게 하려면 python scripts/validate_bricklink.py 를 실행하세요.')
+    for line in lines:
+        print(line, flush=True)
 
 if __name__ == '__main__':
     main()
