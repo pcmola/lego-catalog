@@ -49,16 +49,25 @@ lego-catalog/
 
 ## 환경 설정
 
-`.env.example`을 참고해 `.env`를 만듭니다.
+`.env.example`을 `.env`로 복사한 뒤 값을 채웁니다. `.env.example`에 항목별 설명과 발급 위치가 주석으로 적혀 있습니다.
+
+```powershell
+copy .env.example .env
+```
 
 ```env
-AZURE_OPENAI_ENDPOINT=
+AZURE_OPENAI_ENDPOINT=https://<리소스 이름>.openai.azure.com/
 AZURE_OPENAI_API_KEY=
-OPENAI_API_VERSION=
-OPENAI_MODEL=          # 채팅 모델 배포 이름 (검색어 확장, AI 답변)
-OPENAI_EMBED_MODEL=    # 임베딩 모델 배포 이름 (예: text-embedding-3-large)
-REBRICKABLE_API_KEY=   # Rebrickable API 키 (rebrickable.com > Settings > API)
+OPENAI_API_VERSION=2024-12-01-preview
+# 채팅 모델 배포 이름 (검색어 확장, AI 답변)
+OPENAI_MODEL=
+# 임베딩 모델 배포 이름 (예: text-embedding-3-large)
+OPENAI_EMBED_MODEL=
+# Rebrickable API 키 (rebrickable.com > Settings > API)
+REBRICKABLE_API_KEY=
 ```
+
+> 주석은 반드시 별도 줄에 씁니다. `OPENAI_MODEL=gpt-4o  # 설명`처럼 값 뒤에 붙이면 `# 설명`까지 값으로 읽힙니다. `.env`는 `.gitignore`에 들어 있어 저장소에 올라가지 않습니다.
 
 | 설정 | 켜지는 기능 |
 | --- | --- |
