@@ -77,8 +77,14 @@ function restoreCatalogState() {
   } catch (_) {
     state = null;
   }
-  if (!state) return null;
-  sessionStorage.removeItem(CATALOG_STATE_KEY);
+  if (state) {
+    sessionStorage.removeItem(CATALOG_STATE_KEY);
+  } else {
+    // 검색 결과를 링크로 공유할 수 있도록 /?q=기차&sort=pieces_desc&category=city&era=2020s 형태의 주소도 받습니다.
+    const params = new URLSearchParams(location.search);
+    if (!['q', 'sort', 'category', 'era'].some(key => params.has(key))) return null;
+    state = {search: params.get('q') || '', sortMode: params.get('sort') || 'year_desc', activeCategories: params.get('category') || 'all', activeEra: params.get('era') || 'all'};
+  }
   search.value = state.search || '';
   activeEra = state.activeEra || 'all';
   activeYear = state.activeYear || 'all';

@@ -2,6 +2,26 @@
 
 LEGO 제품 번호, 이름, 테마, 자연어(한국어·영어) 검색을 지원하는 로컬 카탈로그입니다. 제품 데이터는 SQLite에 저장하고, 화면에는 BrickLink 제품 페이지와 이미지가 확인된 제품만 표시합니다.
 
+## 실행 화면
+
+**카탈로그 목록**: 카테고리·연대 필터, 정렬, 액세서리 포함 여부를 고를 수 있습니다.
+
+![카탈로그 목록](docs/screenshots/01-catalog.png)
+
+**자연어 검색 "게임 관련 제품 알려줘"**: 동의어 사전 없이 LLM 확장과 의미 검색으로 Minecraft, Super Mario 제품과, 이름에 "game"이 없는 PAC-MAN Arcade, Nintendo Entertainment System, PlayStation까지 찾습니다. 부품 많은 순으로 정렬한 화면입니다.
+
+![게임 관련 제품 검색](docs/screenshots/02-search-game.png)
+
+**한국어 검색 "포크레인"**: 영어 제품명인 Excavator, Backhoe, Wheel Loader를 찾습니다.
+
+![포크레인 검색](docs/screenshots/03-search-excavator.png)
+
+**제품 상세**: 테마, 출시 연도, 부품 수와 BrickLink·Rebrickable 링크를 보여 줍니다.
+
+![제품 상세](docs/screenshots/04-detail.png)
+
+검색 조건은 주소로도 넘길 수 있습니다. 예: `http://127.0.0.1:4173/?q=포크레인&sort=pieces_desc` (`q` 검색어, `sort` 정렬, `category` 카테고리, `era` 연대)
+
 ## 실행
 
 ```powershell
