@@ -34,7 +34,8 @@ for number, name, year, theme_id, num_parts, image in rows:
         'theme': old.get('theme') or themes.get(theme_id, ''),
         'year': year,
         'era': era(year),
-        'pieces': old.get('pieces') or (f'{num_parts} pcs' if num_parts is not None else '—'),
+        # 기존 값이 '—'(미상)이면 비어 있는 것으로 보고 Rebrickable 부품 수로 채웁니다.
+        'pieces': old.get('pieces') if old.get('pieces') not in (None, '', '—') else (f'{num_parts} pcs' if num_parts else '—'),
         'aliases': old.get('aliases', ''),
         'image': old.get('image') if old.get('image', '').startswith('/images/') else (image or '/images/placeholder.svg'),
         'api_source': 'rebrickable',

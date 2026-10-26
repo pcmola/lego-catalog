@@ -54,7 +54,7 @@ function updateResultCount() {
 }
 
 function updateAccessoryLabel() {
-  accessoryLabel.textContent = '액세서리 포함';
+  accessoryLabel.textContent = '부품 없는 제품 포함';
 }
 
 function saveCatalogState() {
@@ -293,7 +293,7 @@ categoryChecks.addEventListener('change', event => {
   refresh();
 });
 includeAccessories.addEventListener('change', () => {
-  // 액세서리 포함은 현재 선택한 연대 안에서만 결과를 확장합니다.
+  // 부품 없는 제품 포함은 현재 선택한 연대 안에서만 결과를 확장합니다.
   refresh();
 });
 sortYearButton.addEventListener('click', () => {
