@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+catalog.db
+logs/
+# 로컬 실험용, API 키 포함
+test.py
+# 제품 이미지 4.9GB: download_images.py로 다시 받습니다
+images/*
+!images/placeholder.svg

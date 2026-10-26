@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="레고 제품 번호 아카이브 — 가장 오래된 세트부터 최신 세트까지." />
+    <title>BRICKLOG — 레고 제품 아카이브</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="BRICKLOG 홈"><span class="brand-mark">B</span><span>BRICKLOG</span></a>
+        <div class="topbar-note"><span class="live-dot"></span> ARCHIVE / 1955—2026</div>
+        <a class="top-link" href="#catalog">카탈로그 보기 <span>↘</span></a>
+      </header>
+
+      <main id="top">
+        <section class="stats" aria-label="아카이브 요약">
+          <div><strong>11,850</strong><span>LOCAL PRODUCTS</span></div>
+          <div><strong>71</strong><span>YEARS OF BUILDING</span></div>
+          <div><strong>04</strong><span>ERAS TO EXPLORE</span></div>
+          <div class="stats-caption">제품 정보는 로컬 DB에 저장하고, 카드에서 BrickLink·Rebrickable 카탈로그를 함께 확인할 수 있습니다.</div>
+        </section>
+
+        <section id="catalog" class="catalog-section">
+          <div class="section-heading">
+            <div><p class="eyebrow">THE TIMELINE <span>02</span></p><h2>제품 번호 <span>순서대로</span></h2></div>
+            <p class="section-intro">번호가 바뀌면, 만드는 방식도 달라졌습니다.<br />대표적인 세트를 통해 레고의 변화를 만나보세요.</p>
+          </div>
+
+          <div class="controls">
+            <div class="controls-row controls-top">
+              <label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="제품 번호, 이름, 테마, 자연어 검색" aria-label="제품 검색" /></label>
+              <div class="sort-group" role="group" aria-label="정렬">
+                <button id="sortYearButton" class="sort-button active" aria-label="발매년도 정렬">최신 발매년도순 <span>↓</span></button>
+                <button id="sortNumberButton" class="sort-button" aria-label="제품 번호 정렬">오래된 번호부터 <span>↑</span></button>
+                <button id="sortPiecesButton" class="sort-button" aria-label="부품 수 정렬">부품 적은 순 <span>↑</span></button>
+              </div>
+            </div>
+            <div class="controls-row">
+              <label class="category-select-wrap" for="categoryFilter">카테고리
+                <select id="categoryFilter" aria-label="카테고리 필터">
+                  <option value="all">전체 카테고리</option><option value="ninjago">닌자고</option><option value="city">시티</option><option value="technic">테크닉</option><option value="friends">프렌즈</option><option value="icons">아이콘</option><option value="ideas">아이디어</option><option value="mindstorms">마인드스톰</option><option value="castle">캐슬</option><option value="classic">클래식</option><option value="brickheadz">브릭헤즈</option><option value="creator">크리에이터</option><option value="disney">디즈니</option><option value="bionicle">바이오니클</option><option value="other">기타</option>
+                </select>
+              </label>
+            </div>
+            <div class="controls-row">
+              <span class="controls-label">연대</span>
+              <div class="filter-pills" role="group" aria-label="시대 필터">
+                <button class="pill active" data-era="all">전체</button><button class="pill" data-era="classic">클래식</button><button class="pill" data-era="80s">80s</button><button class="pill" data-era="90s">90s</button><button class="pill" data-era="2000s">2000s</button><button class="pill" data-era="2010s">2010s</button><button class="pill" data-era="2020s">2020s</button>
+              </div>
+              <div id="yearFilters" class="filter-pills year-filters" role="group" aria-label="연도 필터" hidden></div>
+              <label class="accessory-option"><input id="includeAccessories" type="checkbox" role="switch"><span id="accessoryLabel">액세서리 포함</span></label>
+            </div>
+          </div>
+          <p id="resultCount" class="result-count" aria-live="polite"></p>
+
+          <div id="catalogGrid" class="catalog-grid"></div>
+          <div id="emptyState" class="empty-state" hidden>검색 결과가 없습니다. 다른 번호나 테마로 찾아보세요.</div>
+          <button id="loadMore" class="load-more" hidden>제품 더 보기 <span>＋</span></button>
+          <p id="endOfList" class="end-of-list" hidden>목록의 마지막입니다.</p>
+        </section>
+
+        <section class="closing-note"><span class="closing-number">03</span><p>작은 브릭 하나가<br /><strong>하나의 세계</strong>가 되기까지.</p><span class="closing-arrow">↗</span></section>
+      </main>
+
+      <footer><span>BRICKLOG / LEGO SET ARCHIVE</span><span>BUILD THE MEMORY.</span><span>© 2026</span></footer>
+    </div>
+    <button id="backToTop" class="back-to-top" type="button" aria-label="맨 위로 이동">맨 위로 ↑</button>
+    <script src="app.js?v=20261026-3"></script>
+  </body>
+</html>
