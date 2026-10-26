@@ -5,7 +5,6 @@ LEGO 제품 번호, 이름, 테마, 자연어(한국어·영어) 검색을 지�
 ## 실행
 
 ```powershell
-cd F:\sandbox\lego-catalog
 pip install -r requirements.txt
 python server.py
 ```
@@ -15,6 +14,23 @@ python server.py
 - 주소: http://127.0.0.1:4173
 - 종료: `Ctrl+C`
 
+### 처음 설치할 때 (저장소를 클론한 경우)
+
+`data/catalog.db`와 제품 이미지(`data/images/`, 약 5GB)는 저장소에 포함되어 있지 않습니다. 클론한 뒤에는 아래 순서로 데이터를 만듭니다. 각 단계는 [데이터 갱신](#데이터-갱신)에 자세히 설명되어 있습니다.
+
+```powershell
+git clone https://github.com/pcmola/lego-catalog.git
+cd lego-catalog
+pip install -r requirements.txt
+copy .env.example .env                   # 키 입력: REBRICKABLE_API_KEY는 필수, Azure OpenAI는 선택
+python scripts/collect_rebrickable.py    # Rebrickable 수집 (약 1분)
+python scripts/download_images.py        # 이미지 다운로드 (수 시간 걸릴 수 있음)
+python scripts/validate_bricklink.py     # BrickLink 검증 (수 시간 걸릴 수 있음)
+python server.py
+```
+
+검증 전에는 모든 제품이 `visible_yn = 0`이라 목록이 비어 있습니다. 제품 데이터 자체(`data/products.json`)는 저장소에 들어 있으므로 `merge_rebrickable.py`는 새 세트를 반영할 때만 실행하면 됩니다.
+
 ## 폴더 구조
 
 ```
@@ -22,7 +38,7 @@ lego-catalog/
 ├─ server.py            서버 진입점 (python server.py)
 ├─ trace_log.py         서버 동작·검색 과정 로그
 ├─ requirements.txt
-├─ .env / .env.example  Azure OpenAI 설정
+├─ .env / .env.example  Azure OpenAI·Rebrickable 키 (.env는 저장소에 올리지 않음)
 ├─ web/                 화면 파일 (index.html, detail.html, app.js, detail.js, styles.css, favicon.svg)
 ├─ scripts/             데이터 수집·갱신 스크립트 (collect_rebrickable.py, merge_rebrickable.py, download_images.py, validate_bricklink.py)
 ├─ data/                rebrickable.db, products.json, catalog.db, images/
@@ -61,7 +77,7 @@ flowchart LR
     end
 
     subgraph Server["🐍 server.py"]
-        API["/api/products<br/>/api/products/:number<br/>/api/ask"]
+        API["/api/products<br/>/api/products/:number<br/>/api/links/:number<br/>/api/ask"]
         Builder["임베딩 빌더<br/>(백그라운드 스레드)"]
     end
 
@@ -247,6 +263,26 @@ python scripts/validate_bricklink.py --only-hidden  # 숨겨진 제품 중 이�
 ```
 
 `--only-hidden`은 이미 보이는 제품은 다시 확인하지 않습니다. 새 제품을 추가했거나 이미지를 새로 받은 뒤에 쓰기 좋습니다. 이미 보이는 제품의 BrickLink 페이지가 사라졌는지까지 확인하려면 전체 검증을 실행합니다.
+
+### 실행 결과 읽는 법
+
+모든 스크립트는 진행 상황과 마지막 정리를 한글로 출력하고, 끝에 다음에 실행할 단계를 알려 줍니다. 예를 들어 이미지 다운로드가 끝나면 다음과 같이 출력합니다.
+
+```
+이미지 수집 완료: 전체 29,703개를 확인하고 결과를 data/products.json에 저장했습니다.
+  - 기존 이미지 그대로 사용 (cached): 26,953
+  - 새로 받거나 고해상도로 교체: 1,764 (Rebrickable 1,764, Brickset 0)
+  - 저해상도 이미지 유지 (lowres_kept): 445  ← 더 좋은 이미지를 찾지 못함
+  - 이미지 없음, 대체 이미지로 표시 (placeholder): 541  ← 주로 부품 박스·굿즈
+다음 단계: 새 이미지가 생긴 제품을 화면에 보이게 하려면 python scripts/validate_bricklink.py 를 실행하세요.
+```
+
+| 구분 | 뜻 |
+| --- | --- |
+| `cached` | 이미 고해상도 이미지가 있어 다운로드하지 않음 |
+| Rebrickable / Brickset | 해당 출처에서 새로 받거나 고해상도로 교체 |
+| `lowres_kept` | 짧은 변 200px 미만 이미지밖에 없어 기존 것을 유지 |
+| `placeholder` | 두 출처 모두 이미지가 없음 (주로 부품 박스, 의류·잡화). 이 제품은 검증을 통과하지 못해 화면에 나오지 않음 |
 
 ## 화면 기능
 
