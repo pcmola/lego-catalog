@@ -13,3 +13,5 @@ data/images/*
 !data/images/placeholder.svg
 # 데모 영상·녹화 결과물: 용량이 커서 저장소에 올리지 않습니다
 docs/video*/
+# SQLite가 쓰는 동안 잠깐 생기는 임시 파일
+data/*.db-journal

@@ -7,7 +7,7 @@ const resultCount = document.querySelector('#resultCount');
 const categoryFilter = document.querySelector('#categoryFilter');
 const includeAccessories = document.querySelector('#includeAccessories');
 const accessoryLabel = document.querySelector('#accessoryLabel');
-const categoryNames = [['ninjago','닌자고'],['city','시티'],['technic','테크닉'],['friends','프렌즈'],['icons','아이콘 (크리에이터 익스퍼트)'],['ideas','아이디어'],['mindstorms','마인드스톰'],['castle','캐슬'],['classic','클래식'],['brickheadz','브릭헤즈'],['creator','크리에이터'],['modular','모듈러'],['disney','디즈니'],['starwars','스타워즈'],['bionicle','바이오니클'],['duplo','듀플로'],['superheroes','슈퍼히어로'],['speedchampions','스피드챔피언'],['other','기타']].sort((a, b) => {
+const categoryNames = [['ninjago','닌자고'],['city','시티'],['technic','테크닉'],['friends','프렌즈'],['icons','아이콘 (크리에이터 익스퍼트)'],['ideas','아이디어'],['mindstorms','마인드스톰'],['castle','캐슬'],['classic','클래식'],['brickheadz','브릭헤즈'],['creator','크리에이터'],['modular','모듈러'],['disney','디즈니'],['starwars','스타워즈'],['bionicle','바이오니클'],['duplo','듀플로'],['superheroes','슈퍼히어로'],['speedchampions','스피드챔피언'],['minifigures','미니피겨'],['other','기타']].sort((a, b) => {
   if (a[0] === 'other') return 1;
   if (b[0] === 'other') return -1;
   return a[1].localeCompare(b[1], 'ko');
@@ -159,12 +159,13 @@ function showYearFilters(era) {
 
 function cardMarkup(set) {
   const bricklink = set.bricklink_url ? `<a href="${set.bricklink_url}" target="_blank" rel="noreferrer">BrickLink ↗</a>` : '';
+  const instructions = set.instructions_url ? `<a href="${set.instructions_url}" target="_blank" rel="noreferrer">조립설명서 ↗</a>` : '';
   // 상세 화면과 같이 Rebrickable 수집 DB에 있는 세트만 링크를 보여 줍니다.
   const rebrickable = set.rebrickable ? `<a href="https://rebrickable.com/sets/${encodeURIComponent(set.number)}/" target="_blank" rel="noreferrer">Rebrickable ↗</a>` : '';
   return `<article class="set-card" data-detail="${encodeURIComponent(set.number)}" tabindex="0" aria-label="${set.title} 상세 보기">
     <div class="card-image"><span class="image-status">이미지 로딩 중…</span><span class="card-number">NO. ${set.number}</span><span class="card-era">${set.year}</span>
       <img src="${imageUrl(set.image)}" alt="LEGO ${set.number} ${set.title}" loading="lazy" onload="this.parentElement.querySelector('.image-status').hidden=true" onerror="this.hidden=true;this.parentElement.querySelector('.image-status').textContent='이미지 없음'" />
-    </div><div class="card-info"><div><h3 class="card-title">${set.title}</h3><div class="card-meta">${set.theme || 'LEGO'} · ${set.pieces || '—'}${set.bundle_sets ? ` · 세트 ${set.bundle_sets}개 묶음` : ''}</div><div class="card-links">${bricklink}${rebrickable}</div></div><span class="card-year">${set.year}</span></div>
+    </div><div class="card-info"><div><h3 class="card-title">${set.title}</h3><div class="card-meta">${set.theme || 'LEGO'} · ${set.pieces || '—'}${set.bundle_sets ? ` · 세트 ${set.bundle_sets}개 묶음` : ''}</div><div class="card-links">${instructions}${bricklink}${rebrickable}</div></div><span class="card-year">${set.year}</span></div>
   </article>`;
 }
 

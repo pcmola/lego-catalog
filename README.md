@@ -60,7 +60,7 @@ lego-catalog/
 ├─ requirements.txt
 ├─ .env / .env.example  Azure OpenAI·Rebrickable 키 (.env는 저장소에 올리지 않음)
 ├─ web/                 화면 파일 (index.html, detail.html, app.js, detail.js, styles.css, favicon.svg)
-├─ scripts/             데이터 수집·갱신 스크립트 (collect_rebrickable.py, merge_rebrickable.py, download_images.py, validate_bricklink.py)
+├─ scripts/             데이터 수집·갱신 스크립트 (collect_rebrickable.py, merge_rebrickable.py, download_images.py, validate_bricklink.py, check_instructions.py)
 ├─ data/                rebrickable.db, products.json, catalog.db, images/
 └─ logs/traces/         검색·요청 trace 로그 (JSONL)
 ```
@@ -225,6 +225,8 @@ flowchart LR
     JSON -->|"server.py 시작 시<br/>JSON이 DB보다 최신이면 재생성"| DB[("data/catalog.db<br/>products")]
     BL(["BrickLink<br/>제품 페이지"]) -->|scripts/validate_bricklink.py| Visible["visible_yn"]
     Visible --> DB
+    LG(["LEGO.com<br/>조립설명서 페이지"]) -->|scripts/check_instructions.py| Instr["instructions_yn"]
+    Instr --> DB
     RB -->|"server.py 시작 시"| Bundle["bundle_sets<br/>image_source"]
     Bundle --> DB
     DB -->|"백그라운드 임베딩"| Emb[("product_embeddings")]
@@ -232,14 +234,14 @@ flowchart LR
     classDef source fill:#EEF2FF,stroke:#6366F1,color:#312E81
     classDef store fill:#DCFCE7,stroke:#16A34A,color:#14532D
     classDef derived fill:#FFEDD5,stroke:#EA580C,color:#7C2D12
-    class API,CSV,BL source
+    class API,CSV,BL,LG source
     class RB,JSON,Images,DB,Emb store
-    class Visible,Bundle derived
+    class Visible,Bundle,Instr derived
 ```
 
 - Rebrickable API에는 전체 인벤토리를 한 번에 받는 기능이 없어서, 묶음 구성(`inventories`, `inventory_sets`)만 Rebrickable이 공개하는 다운로드 CSV를 씁니다. 키는 필요 없습니다.
 - 제품 페이지 HTML을 읽는 스크래핑은 BrickLink 존재 여부 검증(`validate_bricklink.py`)과 상세 화면의 BrickLink 링크 확인에만 남아 있습니다. Rebrickable 링크는 `rebrickable.db`에 세트가 있는지로 판단합니다.
-- `products.json`이 DB보다 최신이라 DB를 재생성할 때도 `visible_yn`, `bundle_sets`, `image_source`는 기존 DB 값을 보존합니다. 새로 추가된 제품만 `visible_yn = 0`으로 시작하므로, 새 제품을 보이게 하려면 `validate_bricklink.py`를 실행합니다.
+- `products.json`이 DB보다 최신이라 DB를 재생성할 때도 `visible_yn`, `bundle_sets`, `image_source`, `instructions_yn`은 기존 DB 값을 보존합니다. 새로 추가된 제품만 `visible_yn = 0`으로 시작하므로, 새 제품을 보이게 하려면 `validate_bricklink.py`를 실행합니다.
 
 ## 데이터 구조
 
@@ -256,12 +258,14 @@ flowchart LR
 | `bricklink_url` | BrickLink 카탈로그 URL |
 | `visible_yn` | BrickLink 페이지와 실제 이미지가 모두 있으면 `1` |
 | `bundle_sets` | 함께 포장된 하위 세트 수. 2개 이상이면 묶음 상품, 아니면 `0` |
+| `instructions_yn` | LEGO 조립설명서 PDF 존재 여부. `1` 있음, `0` 없음, `NULL` 미확인 |
 | `number_sort` | 제품 번호 숫자 정렬용 내부 값 |
 
 - 컬럼 설명은 `column_comments` 테이블에도 기록됩니다. 새 컬럼을 추가할 때는 반드시 `server.py`의 `COLUMN_COMMENTS`에도 설명을 추가합니다.
 - `pieces`는 JSON을 가져올 때 `normalize_pieces()`로 정규화합니다. 원본의 `5,195 pcs`, `291.0 pcs`, `-1.0 pcs` 같은 값이 정렬을 틀어지게 하기 때문입니다.
 - `bundle_sets`는 서버 시작 시 `data/rebrickable.db`의 인벤토리(`inventory_sets`)로 계산합니다. "세트 + 보관함"처럼 하위 세트가 1개인 구성은 묶음으로 보지 않습니다.
 - 목록 API는 `visible_yn = 1`인 제품만 반환하므로, 화면 로딩 중 외부 링크를 제품별로 확인하지 않습니다.
+- 조립설명서 링크는 `instructions_yn = 1`이면 표시합니다. 미확인(`NULL`)이면 2015년 이후이면서 번호가 숫자로만 된 제품에만 표시합니다. 표본 확인에서 2015년 이후 제품은 모두 설명서가 있었기 때문입니다.
 
 ## 데이터 갱신
 
@@ -294,6 +298,16 @@ python scripts/validate_bricklink.py --only-hidden  # 숨겨진 제품 중 이�
 
 `--only-hidden`은 이미 보이는 제품은 다시 확인하지 않습니다. 새 제품을 추가했거나 이미지를 새로 받은 뒤에 쓰기 좋습니다. 이미 보이는 제품의 BrickLink 페이지가 사라졌는지까지 확인하려면 전체 검증을 실행합니다.
 
+**5. 조립설명서 확인** (선택): 화면에 보이는 2015년 이전 제품에 LEGO 한국어 조립설명서가 있는지 확인해 `products.instructions_yn`에 저장합니다. LEGO 페이지는 설명서가 없어도 정상으로 열리므로, 페이지 안에 설명서 PDF 주소가 있는지로 판단합니다. 받은 페이지는 확인만 하고 저장하지 않습니다.
+
+```powershell
+python scripts/check_instructions.py            # 미확인 제품만, 1초에 1개 (약 1만 번호, 4시간 안팎)
+python scripts/check_instructions.py --limit 50 # 일부만 시험
+python scripts/check_instructions.py --recheck  # 이미 확인한 제품도 다시 확인
+```
+
+중간에 멈춰도 결과가 25개마다 저장되므로, 다시 실행하면 남은 제품부터 이어서 확인합니다. 네트워크 오류가 난 제품은 미확인으로 남아 다음 실행 때 다시 확인합니다.
+
 ### 실행 결과 읽는 법
 
 모든 스크립트는 진행 상황과 마지막 정리를 한글로 출력하고, 끝에 다음에 실행할 단계를 알려 줍니다. 예를 들어 이미지 다운로드가 끝나면 다음과 같이 출력합니다.
@@ -317,11 +331,12 @@ python scripts/validate_bricklink.py --only-hidden  # 숨겨진 제품 중 이�
 ## 화면 기능
 
 - 제품 번호·이름·테마·별칭·자연어 검색 (한국어 포함)
-- 카테고리 필터, 연대 필터, 연대 선택 후 연도 단일 선택
+- 카테고리 필터, 연대 필터, 연대 선택 후 연도 단일 선택 (현재 조건에서 제품이 있는 연도만 표시)
 - 정렬: 최신 발매년도순, 제품 번호순, 부품 많은/적은 순
 - 부품 없는 제품 포함 여부: 기본은 부품 수가 1개 이상인 제품만 표시. 켜면 부품 수가 0이거나 알 수 없는 미니피규어 묶음·증정품·서비스 팩 등도 표시
 - 묶음 상품 표시: 카드와 상세 화면에 "세트 N개 묶음"
 - BrickLink 링크가 확인된 제품만 표시
+- 카드와 상세 화면에 조립설명서(LEGO 한국어), BrickLink, Rebrickable 링크
 
 ## 주요 파일
 
@@ -336,6 +351,7 @@ python scripts/validate_bricklink.py --only-hidden  # 숨겨진 제품 중 이�
 | `scripts/merge_rebrickable.py` | `data/rebrickable.db`와 기존 제품 데이터 병합 |
 | `scripts/download_images.py` | Rebrickable 공식 이미지 URL·Brickset 이미지 다운로드, placeholder 처리 |
 | `scripts/validate_bricklink.py` | BrickLink 제품 페이지 검증, `visible_yn` 갱신 |
+| `scripts/check_instructions.py` | LEGO 조립설명서 존재 확인, `instructions_yn` 갱신 |
 
 ## 문제 해결
 
@@ -361,4 +377,4 @@ python server.py
 
 ### 데이터베이스 스키마를 갱신할 때
 
-서버가 시작되면 `catalog.db`의 필수 컬럼을 확인하고, 필요한 경우 `products.json`을 기준으로 자동 재생성합니다. 재생성할 때 `visible_yn`, `bundle_sets`, `image_source`는 기존 값을 보존합니다.
+서버가 시작되면 `catalog.db`의 필수 컬럼을 확인하고, 필요한 경우 `products.json`을 기준으로 자동 재생성합니다. 재생성할 때 `visible_yn`, `bundle_sets`, `image_source`, `instructions_yn`은 기존 값을 보존합니다.

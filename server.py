@@ -29,6 +29,8 @@ DB_PATH = DATA_DIR / 'catalog.db'
 JSON_PATH = DATA_DIR / 'products.json'
 # scripts/collect_rebrickable.py가 Rebrickable API로 수집한 세트·테마·묶음 구성입니다.
 REBRICKABLE_DB = DATA_DIR / 'rebrickable.db'
+# 표본 확인 결과 2015년 이후 제품은 LEGO 조립설명서가 거의 모두 있어 확인 없이 링크를 보여 줍니다.
+INSTRUCTIONS_FROM_YEAR = 2015
 LINK_CACHE = {}
 STOPWORDS = {'찾아줘', '찾아', '검색', '제품', '추천해줘', '추천', '해줘', '보여줘', '알려줘', '좀', '줘', 'recommend', 'recommended', 'an', 'a', 'the', 'for', 'product', 'products', 'set', 'sets'}
 AUTO_SEARCH_CACHE = {}
@@ -262,6 +264,8 @@ CATEGORY_TERMS = {
     'superheroes': ('super hero', 'marvel', 'dc comics', 'batman', 'spider-man', 'avengers'),
     # Power Racers·Drome Racers 등 다른 레이싱 시리즈는 별개라 Speed Champions 테마만 묶습니다.
     'speedchampions': ('speed champions',),
+    # 미니피겨 시리즈와 라이선스 미니피겨 시리즈(Marvel Series 등)를 묶습니다. 'Series 1' 같은 Mixels 테마는 제외합니다.
+    'minifigures': ('minifig', 'marvel series', 'disney series', 'the lego movie series', 'the lego batman movie series', 'harry potter and fantastic beasts series', 'the simpsons series'),
 }
 
 # BrickLink 카탈로그 기준으로 확인된 제품은 Rebrickable 테마를 그대로 쓰지 않고
@@ -301,6 +305,7 @@ COLUMN_COMMENTS = {
     'visible_yn': '목록 노출 여부: BrickLink URL과 실제 이미지가 모두 있으면 1',
     'number_sort': '제품 번호 숫자 정렬용 내부 값',
     'bundle_sets': '함께 포장된 하위 세트 수: 2개 이상이면 묶음 상품, 아니면 0',
+    'instructions_yn': 'LEGO 조립설명서 PDF 존재 여부: 1 있음, 0 없음, NULL 미확인(2015년 이후는 있다고 봄)',
 }
 
 def load_env():
@@ -460,6 +465,22 @@ def ensure_column_comments(db):
     ''', [('products', column, comment) for column, comment in COLUMN_COMMENTS.items()])
     db.commit()
 
+def ensure_instructions_column(db):
+    columns = {row[1] for row in db.execute('PRAGMA table_info(products)').fetchall()}
+    if columns and 'instructions_yn' not in columns:
+        db.execute('ALTER TABLE products ADD COLUMN instructions_yn INTEGER')
+        db.commit()
+
+def has_instructions(number, year, instructions_yn):
+    # 확인 스크립트 결과가 있으면 그대로 쓰고, 확인 전이면 거의 모두 설명서가 있는 2015년 이후 제품만 있다고 봅니다.
+    # 단, '2D001164'·'EMMET' 같은 판촉·비매품 번호는 LEGO 설명서가 없으므로 숫자로만 된 번호에만 적용합니다.
+    if instructions_yn is not None:
+        return bool(instructions_yn)
+    return int(year or 0) >= INSTRUCTIONS_FROM_YEAR and str(number).split('-')[0].isdigit()
+
+def instructions_url(number):
+    return f'https://www.lego.com/ko-kr/service/building-instructions/{quote(str(number).split("-")[0])}'
+
 def init_db():
     needs_import = not DB_PATH.exists() or JSON_PATH.stat().st_mtime > DB_PATH.stat().st_mtime
     if not needs_import:
@@ -469,6 +490,7 @@ def init_db():
         columns = {row[1] for row in check.execute('PRAGMA table_info(products)').fetchall()}
         has_rows = {'api_source', 'image_source', 'bricklink_url', 'visible_yn'}.issubset(columns) and check.execute('SELECT COUNT(*) FROM products').fetchone()[0] > 0
         if has_rows:
+            ensure_instructions_column(check)
             refresh_image_sources(check)
             refresh_bundle_sets(check)
             check.close()
@@ -478,9 +500,10 @@ def init_db():
     db = connect()
     ensure_column_comments(db)
     ensure_search_tables(db)
-    # BrickLink 검증 결과·묶음 구성·이미지 출처는 products.json에 없을 수 있으므로, 재생성 전에 읽어 두었다가 다시 적용합니다.
+    # BrickLink 검증 결과·묶음 구성·이미지 출처·조립설명서 확인 결과는 products.json에 없을 수 있으므로, 재생성 전에 읽어 두었다가 다시 적용합니다.
     try:
-        previous = {row[0]: row for row in db.execute('SELECT number, visible_yn, bundle_sets, image_source FROM products').fetchall()}
+        ensure_instructions_column(db)
+        previous = {row[0]: row for row in db.execute('SELECT number, visible_yn, bundle_sets, image_source, instructions_yn FROM products').fetchall()}
     except sqlite3.OperationalError:
         previous = {}
     db.executescript('''
@@ -500,7 +523,8 @@ def init_db():
         bricklink_url TEXT NOT NULL,
         visible_yn INTEGER NOT NULL,
         number_sort INTEGER NOT NULL,
-        bundle_sets INTEGER NOT NULL DEFAULT 0
+        bundle_sets INTEGER NOT NULL DEFAULT 0,
+        instructions_yn INTEGER
       );
       CREATE INDEX idx_products_number_sort ON products(number_sort);
       CREATE INDEX idx_products_era ON products(era);
@@ -510,7 +534,7 @@ def init_db():
       VALUES (:number,:title,:theme,:year,:era,:pieces,:aliases,:image,:api_source,:image_source,:bricklink_url,:visible_yn,:number_sort)''', [
         {**item, 'theme': item.get('theme', ''), 'year': item.get('year', 0), 'era': item.get('era', 'recent'), 'pieces': normalize_pieces(item.get('pieces')), 'aliases': item.get('aliases', ''), 'image': item.get('image', ''), 'api_source': item.get('api_source', item.get('source', 'rebrickable')), 'image_source': item.get('image_source') or (previous[item['number']]['image_source'] if item.get('number') in previous else 'unknown_existing'), 'bricklink_url': item.get('bricklink_url') or bricklink_url(item.get('number', '')), 'visible_yn': int(previous[item['number']]['visible_yn'] if item.get('number') in previous else item.get('visible_yn', 0)), 'number_sort': number_sort(item.get('number', ''))} for item in products
     ])
-    db.executemany('UPDATE products SET bundle_sets = ? WHERE number = ?', [(row['bundle_sets'], number) for number, row in previous.items()])
+    db.executemany('UPDATE products SET bundle_sets = ?, instructions_yn = ? WHERE number = ?', [(row['bundle_sets'], row['instructions_yn'], number) for number, row in previous.items()])
     db.commit()
     refresh_bundle_sets(db)
     db.close()
@@ -599,7 +623,7 @@ class CatalogHandler(SimpleHTTPRequestHandler):
         with trace('lego-catalog', 'product_detail', number=number) as current:
             with span('sqlite_detail') as detail_span:
                 db = connect()
-                row = db.execute('SELECT number,title,theme,year,era,pieces,aliases,image,api_source,image_source,bricklink_url,visible_yn,bundle_sets FROM products WHERE number = ?', (number,)).fetchone()
+                row = db.execute('SELECT number,title,theme,year,era,pieces,aliases,image,api_source,image_source,bricklink_url,visible_yn,bundle_sets,instructions_yn FROM products WHERE number = ?', (number,)).fetchone()
                 db.close()
                 detail_span.set(found=bool(row))
             if row is None:
@@ -607,6 +631,7 @@ class CatalogHandler(SimpleHTTPRequestHandler):
                 current.set(status_code=404)
                 return
             payload = dict(row)
+            payload['instructions_url'] = instructions_url(payload['number']) if has_instructions(payload['number'], payload['year'], payload.pop('instructions_yn')) else None
             if payload['number'] in BRICKLINK_CATEGORY_OVERRIDES:
                 payload['theme'] = BRICKLINK_DISPLAY_NAMES[BRICKLINK_CATEGORY_OVERRIDES[payload['number']]]
             self.send_json(payload)
@@ -719,7 +744,7 @@ class CatalogHandler(SimpleHTTPRequestHandler):
         with span('sqlite_query', terms=query_terms(query), semantic_matches=len(semantic), filters=conditions) as query_span:
             db = connect()
             total = db.execute(f'SELECT COUNT(*) FROM products{where}', args).fetchone()[0]
-            rows = db.execute(f'''SELECT number,title,theme,year,era,pieces,aliases,image,bricklink_url,bundle_sets
+            rows = db.execute(f'''SELECT number,title,theme,year,era,pieces,aliases,image,bricklink_url,bundle_sets,instructions_yn
               FROM products{where} ORDER BY {order_by} LIMIT ? OFFSET ?''', args + [limit, offset]).fetchall()
             years = [row[0] for row in db.execute(f'SELECT DISTINCT year FROM products{year_where} ORDER BY year', year_args)] if era != 'all' and offset == 0 else None
             db.close()
@@ -728,6 +753,7 @@ class CatalogHandler(SimpleHTTPRequestHandler):
         known = rebrickable_numbers()
         for item in items:
             item['rebrickable'] = item['number'] in known
+            item['instructions_url'] = instructions_url(item['number']) if has_instructions(item['number'], item['year'], item.pop('instructions_yn')) else None
             if item['number'] in BRICKLINK_CATEGORY_OVERRIDES:
                 item['theme'] = BRICKLINK_DISPLAY_NAMES[BRICKLINK_CATEGORY_OVERRIDES[item['number']]]
         payload = {'items': items, 'total': total, 'limit': limit, 'offset': offset, 'years': years}
