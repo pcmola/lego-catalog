@@ -255,6 +255,8 @@ CATEGORY_TERMS = {
     'mindstorms': ('mindstorms', 'mindstorm', 'ev3', 'nxt', 'rcx'), 'castle': ('castle',),
     'classic': ('classic',), 'brickheadz': ('brickheadz',),
     'creator': ('creator',), 'modular': ('modular',), 'disney': ('disney',), 'starwars': ('star wars', 'starwars'), 'bionicle': ('bionicle',), 'duplo': ('duplo',),
+    # Marvel·DC 테마와 배트맨·스파이더맨 단독 테마를 묶습니다. Hero Factory('Heroes')는 슈퍼히어로가 아니라 제외합니다.
+    'superheroes': ('super hero', 'marvel', 'dc comics', 'batman', 'spider-man', 'avengers'),
 }
 
 # BrickLink 카탈로그 기준으로 확인된 제품은 Rebrickable 테마를 그대로 쓰지 않고
@@ -325,11 +327,23 @@ def number_sort(value):
 def bricklink_url(number):
     return f'https://www.bricklink.com/v2/catalog/catalogitem.page?S={quote(str(number))}'
 
-def has_local_image(value):
+def local_image_names():
+    # 파일마다 존재 여부를 묻으면 3만 개에 1분 가까이 걸리므로 폴더 목록을 한 번만 읽습니다.
+    try:
+        with os.scandir(DATA_DIR / 'images') as entries:
+            # Windows는 파일 이름 대소문자를 구분하지 않으므로 normcase로 맞춰 비교합니다.
+            return {os.path.normcase(entry.name) for entry in entries if entry.is_file()}
+    except OSError:
+        return set()
+
+def has_local_image(value, names=None):
     image = str(value or '').strip()
     if not image or 'placeholder' in image.lower():
         return False
     if image.startswith('/images/'):
+        relative = image[len('/images/'):]
+        if names is not None and '/' not in relative:
+            return os.path.normcase(relative) in names
         return (DATA_DIR / image.lstrip('/')).is_file()
     return True
 
@@ -377,15 +391,19 @@ def refresh_image_sources(db):
         source.close()
     except sqlite3.Error:
         return
-    for row in db.execute('SELECT number,image FROM products').fetchall():
+    names = local_image_names()
+    changes = []
+    for row in db.execute('SELECT number,image,image_source FROM products').fetchall():
         image = str(row['image'] or '').strip()
-        if not has_local_image(image):
+        if not has_local_image(image, names):
             source = 'none'
         elif row['number'] in rebrickable_numbers:
             source = 'rebrickable'
         else:
             source = 'brickset_or_bricklink'
-        db.execute('UPDATE products SET image_source = ? WHERE number = ?', (source, row['number']))
+        if source != row['image_source']:
+            changes.append((source, row['number']))
+    db.executemany('UPDATE products SET image_source = ? WHERE number = ?', changes)
     db.commit()
 
 def word_match(pattern, text):
