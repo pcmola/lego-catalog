@@ -159,10 +159,12 @@ function showYearFilters(era) {
 
 function cardMarkup(set) {
   const bricklink = set.bricklink_url ? `<a href="${set.bricklink_url}" target="_blank" rel="noreferrer">BrickLink ↗</a>` : '';
+  // 상세 화면과 같이 Rebrickable 수집 DB에 있는 세트만 링크를 보여 줍니다.
+  const rebrickable = set.rebrickable ? `<a href="https://rebrickable.com/sets/${encodeURIComponent(set.number)}/" target="_blank" rel="noreferrer">Rebrickable ↗</a>` : '';
   return `<article class="set-card" data-detail="${encodeURIComponent(set.number)}" tabindex="0" aria-label="${set.title} 상세 보기">
     <div class="card-image"><span class="image-status">이미지 로딩 중…</span><span class="card-number">NO. ${set.number}</span><span class="card-era">${set.year}</span>
       <img src="${imageUrl(set.image)}" alt="LEGO ${set.number} ${set.title}" loading="lazy" onload="this.parentElement.querySelector('.image-status').hidden=true" onerror="this.hidden=true;this.parentElement.querySelector('.image-status').textContent='이미지 없음'" />
-    </div><div class="card-info"><div><h3 class="card-title">${set.title}</h3><div class="card-meta">${set.theme || 'LEGO'} · ${set.pieces || '—'}${set.bundle_sets ? ` · 세트 ${set.bundle_sets}개 묶음` : ''}</div><div class="card-links">${bricklink}</div></div><span class="card-year">${set.year}</span></div>
+    </div><div class="card-info"><div><h3 class="card-title">${set.title}</h3><div class="card-meta">${set.theme || 'LEGO'} · ${set.pieces || '—'}${set.bundle_sets ? ` · 세트 ${set.bundle_sets}개 묶음` : ''}</div><div class="card-links">${bricklink}${rebrickable}</div></div><span class="card-year">${set.year}</span></div>
   </article>`;
 }
 

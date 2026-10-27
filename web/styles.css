@@ -6,12 +6,6 @@
 @media(max-width:1050px){.catalog-grid{grid-template-columns:repeat(3,1fr)}.hero{gap:2vw}.hero-art{height:420px}.stats{grid-template-columns:repeat(3,1fr)}.stats-caption{grid-column:1/-1;border:0!important;padding-left:0!important}}
 @media(max-width:780px){.shell{padding:0 20px}.topbar{height:70px}.topbar-note{display:none}.hero{display:block;padding:55px 0 50px}.hero-art{height:360px;margin-top:48px}.hero h1{font-size:67px}.stats{grid-template-columns:1fr 1fr;gap:10px}.stats>div{padding:10px 12px;border:0}.stats>div:first-child{padding-left:12px}.catalog-section{padding:75px 0}.section-heading{display:block}.section-intro{margin-top:20px}.controls{display:block}.search-box{width:100%;margin-bottom:14px}.sort-button{margin-top:14px}.catalog-grid{grid-template-columns:repeat(2,1fr);gap:25px 14px}.card-image{height:190px}.card-title{font-size:17px}.closing-note{min-height:135px;padding:25px 20px;gap:15px}.closing-note p{font-size:29px}}
 @media(max-width:470px){.hero h1{font-size:58px}.hero-art{height:315px}.hero-brick{width:130px;height:64px}.hero-brick i{width:22px;height:22px}.hero-index strong{font-size:58px}.catalog-grid{grid-template-columns:1fr}.card-image{height:240px}footer span:nth-child(2){display:none}}
-.top-link{display:inline-flex;align-items:center;gap:9px;padding:7px 8px 7px 13px;background:var(--paper);box-shadow:4px 4px 0 var(--navy)}
-.top-link>span{margin-left:0}
-.top-link-kicker{font:9px var(--font-mono);letter-spacing:.12em;color:#7b8498}
-.top-link-text{font-size:12px;font-weight:900;letter-spacing:-.03em}
-.top-link-arrow{display:grid;place-items:center;width:27px;height:27px;border:2px solid var(--navy);border-radius:50%;background:var(--yellow);font-size:16px!important;line-height:1;transition:transform .2s}
-.top-link:hover .top-link-arrow{transform:rotate(-12deg)}
 .accessory-option{padding:6px 11px 6px 7px;border:2px solid var(--navy);border-radius:15px;background:#fff;box-shadow:3px 3px 0 rgba(23,35,63,.14);transition:transform .18s,box-shadow .18s}
 .accessory-option:hover{transform:translateY(-2px);box-shadow:4px 5px 0 rgba(23,35,63,.18)}
 .accessory-copy{display:inline-flex;align-items:center;white-space:nowrap;line-height:1.1}
@@ -105,8 +99,3 @@ input::placeholder{font-family:var(--font-sans)}
 .accessory-copy strong{font-size:12px;font-weight:700}
 .result-count,.end-of-list{font-size:13px}
 .empty-state{font-size:14px}
-/* 상단 '카탈로그 보기'는 정렬·카테고리 버튼과 같은 크기(11px, 굵기 700)로 맞춥니다. '.top-link span' 15px 규칙보다 우선하도록 선택자를 구체적으로 씁니다. */
-.top-link{gap:8px;padding:6px 6px 6px 14px;box-shadow:3px 3px 0 var(--navy)}
-.top-link .top-link-kicker{font:500 9px var(--font-mono);letter-spacing:.1em;color:#7b8498;margin:0}
-.top-link .top-link-text{font:700 11px var(--font-sans);letter-spacing:0;color:var(--navy);margin:0}
-.top-link .top-link-arrow{width:22px;height:22px;font-size:12px!important;margin:0}

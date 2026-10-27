@@ -374,13 +374,23 @@ def refresh_bundle_sets(db):
     db.executemany('UPDATE products SET bundle_sets = ? WHERE number = ?', [(count, number) for number, count in bundles])
     db.commit()
 
+REBRICKABLE_SETS = {'mtime': None, 'numbers': frozenset()}
+
+def rebrickable_numbers():
+    # 목록 카드마다 수집 DB를 열지 않도록 세트 번호를 메모리에 두고, 수집 DB가 바뀌면 다시 읽습니다.
+    try:
+        mtime = REBRICKABLE_DB.stat().st_mtime
+    except OSError:
+        return frozenset()
+    if REBRICKABLE_SETS['mtime'] != mtime:
+        source = sqlite3.connect(REBRICKABLE_DB)
+        REBRICKABLE_SETS['numbers'] = frozenset(row[0] for row in source.execute('SELECT set_num FROM sets'))
+        source.close()
+        REBRICKABLE_SETS['mtime'] = mtime
+    return REBRICKABLE_SETS['numbers']
+
 def rebrickable_has_set(number):
-    if not REBRICKABLE_DB.is_file():
-        return False
-    source = sqlite3.connect(REBRICKABLE_DB)
-    found = source.execute('SELECT 1 FROM sets WHERE set_num = ?', (number,)).fetchone() is not None
-    source.close()
-    return found
+    return number in rebrickable_numbers()
 
 def refresh_image_sources(db):
     # 수집 DB가 없을 때 그대로 진행하면 모든 출처가 brickset_or_bricklink로 덮어써지므로 기존 값을 유지합니다.
@@ -715,7 +725,9 @@ class CatalogHandler(SimpleHTTPRequestHandler):
             db.close()
             query_span.set(total=total, returned=len(rows), result_numbers=[row['number'] for row in rows[:6]])
         items = [dict(row) for row in rows]
+        known = rebrickable_numbers()
         for item in items:
+            item['rebrickable'] = item['number'] in known
             if item['number'] in BRICKLINK_CATEGORY_OVERRIDES:
                 item['theme'] = BRICKLINK_DISPLAY_NAMES[BRICKLINK_CATEGORY_OVERRIDES[item['number']]]
         payload = {'items': items, 'total': total, 'limit': limit, 'offset': offset, 'years': years}
