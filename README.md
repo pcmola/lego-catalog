@@ -4,15 +4,15 @@ LEGO 제품 번호, 이름, 테마, 자연어(한국어·영어) 검색을 지�
 
 ## 실행 화면
 
-**카탈로그 목록**: 카테고리·연대 필터, 정렬, 부품 없는 제품 포함 여부를 고를 수 있습니다.
+**카탈로그 목록**: 카테고리·연대 필터, 발매년도·제품 번호·부품 수 정렬, 제품 더 보기를 사용할 수 있습니다.
 
 ![카탈로그 목록](docs/screenshots/01-catalog.png)
 
-**자연어 검색 "게임 관련 제품 알려줘"**: 동의어 사전 없이 LLM 확장과 의미 검색으로 Minecraft, Super Mario 제품과, 이름에 "game"이 없는 PAC-MAN Arcade, Nintendo Entertainment System, PlayStation까지 찾습니다. 부품 많은 순으로 정렬한 화면입니다.
+**자연어 검색**: 한국어 검색어를 LEGO 카탈로그의 영어 표현으로 확장해 관련 제품을 찾습니다.
 
-![게임 관련 제품 검색](docs/screenshots/02-search-game.png)
+![자연어 제품 검색](docs/screenshots/02-search-game.png)
 
-**한국어 검색 "포크레인"**: 영어 제품명인 Excavator, Backhoe, Wheel Loader를 찾습니다.
+**한국어 검색 "포크레인"**: Excavator, Backhoe, Wheel Loader 등 관련 영어 제품명을 함께 검색합니다.
 
 ![포크레인 검색](docs/screenshots/03-search-excavator.png)
 
@@ -141,7 +141,7 @@ flowchart LR
 
 ## 검색 동작
 
-검색은 **LLM 검색어 확장(Query Expansion)**, **키워드 매칭**, **임베딩 의미 검색**을 합친 하이브리드 검색입니다. 직접 관리하는 동의어 사전은 없습니다.
+검색은 **직접 관리하는 동의어 사전**, **LLM 검색어 확장(Query Expansion)**, **키워드 매칭**, **임베딩 의미 검색**을 합친 하이브리드 검색입니다. 대표적인 한국어·영어 표현은 `server.py`의 `SEARCH_SYNONYMS`에서 관리합니다.
 
 ```mermaid
 flowchart TD
@@ -179,6 +179,7 @@ flowchart TD
 ### 키워드 매칭
 
 - 제품명·테마·별칭은 **단어 단위**로 비교합니다. `train`이 `Trainer`, `Training`에는 걸리지 않고, 복수형 `trains`는 허용합니다.
+- `기차`, `열차`, `철도`, `기관차`와 `train`, `railway`, `locomotive` 등은 `server.py`의 동의어 사전으로 서로 확장합니다.
 - 제품 번호는 부분 일치로 비교합니다. `10305`로 `10305-1`을 찾을 수 있습니다.
 - 영어·숫자 검색은 모든 단어를 포함해야 합니다(`fire truck` → 소방차만). 한국어 검색은 LLM 확장어끼리 서로 대체어라서 하나만 맞으면 됩니다.
 
