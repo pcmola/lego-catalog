@@ -249,7 +249,10 @@ def semantic_matches(value):
     return [numbers[index] for index in order if scores[index] >= floor]
 
 CATEGORY_TERMS = {
-    'ninjago': ('ninjago',), 'city': ('city',), 'technic': ('technic',),
+    'ninjago': ('ninjago',),
+    # Traffic는 BrickLink에서 City의 하위 테마로 사용되므로 City에 포함합니다.
+    'city': ('city', 'traffic'),
+    'technic': ('technic',),
     'friends': ('friends',), 'icons': ('icons', 'icon', 'creator expert'), 'ideas': ('ideas', 'idea'),
     # BrickLink의 MINDSTORMS 하위 테마까지 하나의 카테고리로 묶습니다.
     'mindstorms': ('mindstorms', 'mindstorm', 'ev3', 'nxt', 'rcx'), 'castle': ('castle',),
@@ -257,6 +260,8 @@ CATEGORY_TERMS = {
     'creator': ('creator',), 'modular': ('modular',), 'disney': ('disney',), 'starwars': ('star wars', 'starwars'), 'bionicle': ('bionicle',), 'duplo': ('duplo',),
     # Marvel·DC 테마와 배트맨·스파이더맨 단독 테마를 묶습니다. Hero Factory('Heroes')는 슈퍼히어로가 아니라 제외합니다.
     'superheroes': ('super hero', 'marvel', 'dc comics', 'batman', 'spider-man', 'avengers'),
+    # Power Racers·Drome Racers 등 다른 레이싱 시리즈는 별개라 Speed Champions 테마만 묶습니다.
+    'speedchampions': ('speed champions',),
 }
 
 # BrickLink 카탈로그 기준으로 확인된 제품은 Rebrickable 테마를 그대로 쓰지 않고
@@ -634,12 +639,6 @@ class CatalogHandler(SimpleHTTPRequestHandler):
         if era != 'all':
             conditions.append('era = ?')
             args.append(era)
-        if year != 'all':
-            try:
-                conditions.append('year = ?')
-                args.append(int(year))
-            except ValueError:
-                pass
         categories = [item for item in category.split(',') if item and item != 'all']
         if accessories == '0':
             # 제품 번호를 직접 검색하면 부품 수가 비어 있어도 해당 제품을 보여줍니다.
@@ -685,6 +684,14 @@ class CatalogHandler(SimpleHTTPRequestHandler):
                 args.extend(semantic)
             if term_conditions:
                 conditions.append('(' + ' OR '.join(term_conditions) + ')')
+        # 연도 칩은 연도를 뺀 나머지 조건에서 제품이 있는 해만 보여 주도록 연도 조건을 마지막에 붙입니다.
+        year_where, year_args = ' WHERE ' + ' AND '.join(conditions), list(args)
+        if year != 'all':
+            try:
+                args.append(int(year))
+                conditions.append('year = ?')
+            except ValueError:
+                pass
         where = (' WHERE ' + ' AND '.join(conditions)) if conditions else ''
         if sort == 'number_asc':
             order_by = 'number_sort ASC, number ASC'
@@ -704,13 +711,14 @@ class CatalogHandler(SimpleHTTPRequestHandler):
             total = db.execute(f'SELECT COUNT(*) FROM products{where}', args).fetchone()[0]
             rows = db.execute(f'''SELECT number,title,theme,year,era,pieces,aliases,image,bricklink_url,bundle_sets
               FROM products{where} ORDER BY {order_by} LIMIT ? OFFSET ?''', args + [limit, offset]).fetchall()
+            years = [row[0] for row in db.execute(f'SELECT DISTINCT year FROM products{year_where} ORDER BY year', year_args)] if era != 'all' and offset == 0 else None
             db.close()
             query_span.set(total=total, returned=len(rows), result_numbers=[row['number'] for row in rows[:6]])
         items = [dict(row) for row in rows]
         for item in items:
             if item['number'] in BRICKLINK_CATEGORY_OVERRIDES:
                 item['theme'] = BRICKLINK_DISPLAY_NAMES[BRICKLINK_CATEGORY_OVERRIDES[item['number']]]
-        payload = {'items': items, 'total': total, 'limit': limit, 'offset': offset}
+        payload = {'items': items, 'total': total, 'limit': limit, 'offset': offset, 'years': years}
         body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
         self.send_response(200)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
@@ -782,7 +790,13 @@ if __name__ == '__main__':
         # 새 제품만 임베딩하므로 보통 바로 끝나며, 첫 실행에도 서버는 기다리지 않고 시작합니다.
         threading.Thread(target=build_product_embeddings, daemon=True).start()
         step('http_server', 'http://127.0.0.1:4173')
-        httpd = ThreadingHTTPServer(('127.0.0.1', 4173), lambda *args, **kwargs: CatalogHandler(*args, directory=str(WEB_DIR), **kwargs))
+        # Windows에서는 SO_REUSEADDR이 켜져 있으면 이미 실행 중인 서버와 같은 포트를 함께 잡아,
+        # 새 서버를 띄워도 요청이 이전 서버로 가는 일이 생깁니다. 포트가 사용 중이면 바로 알리고 끝냅니다.
+        ThreadingHTTPServer.allow_reuse_address = os.name != 'nt'
+        try:
+            httpd = ThreadingHTTPServer(('127.0.0.1', 4173), lambda *args, **kwargs: CatalogHandler(*args, directory=str(WEB_DIR), **kwargs))
+        except OSError:
+            raise SystemExit('4173 포트를 이미 다른 프로그램이 쓰고 있습니다. 먼저 실행한 server.py를 종료한 뒤 다시 실행해 주세요.')
         browser_url = 'http://127.0.0.1:4173'
         print(f'Opening browser: {browser_url}', flush=True)
         threading.Timer(0.2, webbrowser.open_new_tab, args=(browser_url,)).start()

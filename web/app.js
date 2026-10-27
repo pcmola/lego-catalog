@@ -7,7 +7,7 @@ const resultCount = document.querySelector('#resultCount');
 const categoryFilter = document.querySelector('#categoryFilter');
 const includeAccessories = document.querySelector('#includeAccessories');
 const accessoryLabel = document.querySelector('#accessoryLabel');
-const categoryNames = [['ninjago','닌자고'],['city','시티'],['technic','테크닉'],['friends','프렌즈'],['icons','아이콘 (크리에이터 익스퍼트)'],['ideas','아이디어'],['mindstorms','마인드스톰'],['castle','캐슬'],['classic','클래식'],['brickheadz','브릭헤즈'],['creator','크리에이터'],['modular','모듈러'],['disney','디즈니'],['starwars','스타워즈'],['bionicle','바이오니클'],['duplo','듀플로'],['superheroes','슈퍼히어로'],['other','기타']].sort((a, b) => {
+const categoryNames = [['ninjago','닌자고'],['city','시티'],['technic','테크닉'],['friends','프렌즈'],['icons','아이콘 (크리에이터 익스퍼트)'],['ideas','아이디어'],['mindstorms','마인드스톰'],['castle','캐슬'],['classic','클래식'],['brickheadz','브릭헤즈'],['creator','크리에이터'],['modular','모듈러'],['disney','디즈니'],['starwars','스타워즈'],['bionicle','바이오니클'],['duplo','듀플로'],['superheroes','슈퍼히어로'],['speedchampions','스피드챔피언'],['other','기타']].sort((a, b) => {
   if (a[0] === 'other') return 1;
   if (b[0] === 'other') return -1;
   return a[1].localeCompare(b[1], 'ko');
@@ -30,6 +30,8 @@ const yearFilters = document.querySelector('#yearFilters');
 const eraButtons = [...document.querySelectorAll('.pill')];
 let activeEra = 'all';
 let activeYear = 'all';
+// 현재 조건에서 제품이 있는 연도 목록(서버 응답의 years)입니다. 연대를 바꾸면 다시 받습니다.
+let availableYears = null;
 let activeCategories = 'all';
 let sortMode = 'year_desc';
 let yearDirection = 'desc';
@@ -54,7 +56,7 @@ function updateResultCount() {
 }
 
 function updateAccessoryLabel() {
-  accessoryLabel.textContent = '부품 없는 제품 포함';
+  accessoryLabel.innerHTML = '<strong>부품수 정보 없는 제품 포함</strong>';
 }
 
 function saveCatalogState() {
@@ -134,16 +136,22 @@ function showYearFilters(era) {
     yearFilters.innerHTML = '';
     return;
   }
-  const [start, end] = eraYearRanges[era];
-  yearFilters.innerHTML = Array.from({length: end - start + 1}, (_, index) => {
-    const year = start + index;
-    return `<button class="pill year-pill${year === Number(activeYear) ? ' active' : ''}" data-year="${year}">${year}</button>`;
-  }).join('');
+  // 서버가 알려 준 연도가 오기 전에는 칩을 그리지 않아, 제품 없는 해가 잠깐 보였다 사라지지 않게 합니다.
+  if (!availableYears) {
+    yearFilters.hidden = true;
+    return;
+  }
+  // 상세 연도는 정렬 방식과 상관없이 항상 오래된 해부터 보여 줍니다.
+  const years = [...availableYears].sort((a, b) => a - b);
+  yearFilters.innerHTML = years.map(year =>
+    `<button class="pill year-pill${year === Number(activeYear) ? ' active' : ''}" data-year="${year}">${year}</button>`
+  ).join('');
   yearFilters.hidden = false;
   yearFilters.querySelectorAll('[data-year]').forEach(button => button.addEventListener('click', () => {
     yearFilters.querySelector('.active')?.classList.remove('active');
-    button.classList.add('active');
-    activeYear = button.dataset.year;
+    // 이미 선택한 연도를 다시 누르면 연대 전체로 돌아갑니다.
+    activeYear = activeYear === button.dataset.year ? 'all' : button.dataset.year;
+    if (activeYear !== 'all') button.classList.add('active');
     updateAccessoryLabel();
     refresh();
   }));
@@ -226,6 +234,17 @@ async function loadProducts(reset = false, batchLimit = PAGE_SIZE) {
     const data = await response.json();
     if (currentRequest !== requestId) return;
     total = data.total;
+    if (reset && data.years) {
+      availableYears = data.years;
+      // 카테고리 등을 바꿔 선택했던 연도에 제품이 없어지면 연대 전체로 되돌립니다.
+      if (activeYear !== 'all' && !availableYears.includes(Number(activeYear))) {
+        activeYear = 'all';
+        showYearFilters(activeEra);
+        refresh();
+        return;
+      }
+      showYearFilters(activeEra);
+    }
     // 첫 두 줄만 즉시 요청하고 나머지는 화면 근처에서 요청해 초기 로딩 경쟁을 줄입니다.
     const markup = data.items.map(cardMarkup).join('').replaceAll('loading="lazy"', 'loading="lazy" decoding="async"');
     grid.insertAdjacentHTML('beforeend', markup);
@@ -267,9 +286,11 @@ async function loadProducts(reset = false, batchLimit = PAGE_SIZE) {
 function refresh() { loadProducts(true); }
 eraButtons.forEach(button => button.addEventListener('click', () => {
   eraButtons.find(item => item.classList.contains('active'))?.classList.remove('active');
-  button.classList.add('active');
-  activeEra = button.dataset.era;
+  // 이미 선택한 연대를 다시 누르면 전체 연대로 돌아갑니다.
+  activeEra = activeEra === button.dataset.era ? 'all' : button.dataset.era;
+  eraButtons.find(item => item.dataset.era === activeEra)?.classList.add('active');
   activeYear = 'all';
+  availableYears = null;
   updateAccessoryLabel();
   showYearFilters(activeEra);
   refresh();
@@ -282,6 +303,11 @@ categoryChecks.addEventListener('change', event => {
   const allInput = categoryChecks.querySelector('input[value="all"]');
   const categoryInputs = [...categoryChecks.querySelectorAll('input:not([value="all"])')];
   if (event.target === allInput) {
+    allInput.checked = true;
+    categoryInputs.forEach(input => { input.checked = false; });
+    activeCategories = 'all';
+  } else if (activeCategories === event.target.value) {
+    // 이미 선택한 카테고리를 다시 누르면 전체 카테고리로 돌아갑니다.
     allInput.checked = true;
     categoryInputs.forEach(input => { input.checked = false; });
     activeCategories = 'all';

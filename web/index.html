@@ -9,14 +9,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=20261028-1" />
   </head>
   <body>
     <div class="shell">
       <header class="topbar">
         <a class="brand" href="#top" aria-label="BRICKLOG 홈"><span class="brand-mark">B</span><span>BRICKLOG</span></a>
         <div class="topbar-note"><span class="live-dot"></span> ARCHIVE / 1955—2026</div>
-        <a class="top-link" href="#catalog">카탈로그 보기 <span>↘</span></a>
+        <a class="top-link" href="#catalog">
+          <span class="top-link-kicker">ARCHIVE</span>
+          <span class="top-link-text">카탈로그 보기</span>
+          <span class="top-link-arrow" aria-hidden="true">↘</span>
+        </a>
       </header>
 
       <main id="top">
@@ -45,7 +49,7 @@
             <div class="controls-row">
               <label class="category-select-wrap" for="categoryFilter">카테고리
                 <select id="categoryFilter" aria-label="카테고리 필터">
-                  <option value="all">전체 카테고리</option><option value="ninjago">닌자고</option><option value="city">시티</option><option value="technic">테크닉</option><option value="friends">프렌즈</option><option value="icons">아이콘</option><option value="ideas">아이디어</option><option value="mindstorms">마인드스톰</option><option value="castle">캐슬</option><option value="classic">클래식</option><option value="brickheadz">브릭헤즈</option><option value="creator">크리에이터</option><option value="disney">디즈니</option><option value="bionicle">바이오니클</option><option value="superheroes">슈퍼히어로</option><option value="other">기타</option>
+                  <option value="all">전체 카테고리</option><option value="ninjago">닌자고</option><option value="city">시티</option><option value="technic">테크닉</option><option value="friends">프렌즈</option><option value="icons">아이콘</option><option value="ideas">아이디어</option><option value="mindstorms">마인드스톰</option><option value="castle">캐슬</option><option value="classic">클래식</option><option value="brickheadz">브릭헤즈</option><option value="creator">크리에이터</option><option value="disney">디즈니</option><option value="bionicle">바이오니클</option><option value="superheroes">슈퍼히어로</option><option value="speedchampions">스피드챔피언</option><option value="other">기타</option>
                 </select>
               </label>
             </div>
@@ -55,7 +59,7 @@
                 <button class="pill active" data-era="all">전체</button><button class="pill" data-era="classic">클래식</button><button class="pill" data-era="80s">80s</button><button class="pill" data-era="90s">90s</button><button class="pill" data-era="2000s">2000s</button><button class="pill" data-era="2010s">2010s</button><button class="pill" data-era="2020s">2020s</button>
               </div>
               <div id="yearFilters" class="filter-pills year-filters" role="group" aria-label="연도 필터" hidden></div>
-              <label class="accessory-option"><input id="includeAccessories" type="checkbox" role="switch"><span id="accessoryLabel">부품 없는 제품 포함</span></label>
+              <label class="accessory-option"><input id="includeAccessories" type="checkbox" role="switch"><span id="accessoryLabel" class="accessory-copy"><strong>부품수 정보 없는 제품 포함</strong></span></label>
             </div>
           </div>
           <p id="resultCount" class="result-count" aria-live="polite"></p>
@@ -72,6 +76,6 @@
       <footer><span>BRICKLOG / LEGO SET ARCHIVE</span><span>BUILD THE MEMORY.</span><span>© 2026</span></footer>
     </div>
     <button id="backToTop" class="back-to-top" type="button" aria-label="맨 위로 이동">맨 위로 ↑</button>
-    <script src="app.js?v=20261028-1"></script>
+    <script src="app.js?v=20261028-6"></script>
   </body>
 </html>
