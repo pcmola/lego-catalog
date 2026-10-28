@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 from server import INSTRUCTIONS_FROM_YEAR, init_db, instructions_url  # noqa: E402
 # 설명서가 없는 제품도 페이지는 200으로 열리므로, 페이지 안에 설명서 PDF 주소가 있는지로 판단합니다.
 PDF_PATTERN = re.compile(rb'product\.bi\.core\.pdf/\d+\.pdf')
+BASE_SQL = "CASE WHEN instr({0}.number, '-') > 0 THEN substr({0}.number, 1, instr({0}.number, '-') - 1) ELSE {0}.number END"
 
 def check(number):
     """1(설명서 있음), 0(없음), None(네트워크 오류: 다음 실행 때 다시 확인)을 돌려줍니다."""
@@ -29,6 +30,12 @@ def check(number):
         return 0 if error.code == 404 else None
     except Exception:
         return None
+
+def keep_newest_only(db):
+    """1250-1(1999)과 1250-2(1955)처럼 기본 번호가 겹치면 LEGO 페이지는 최신 제품의 설명서이므로, 더 오래된 제품은 0으로 바꿉니다."""
+    cursor = db.execute(f'''UPDATE products SET instructions_yn = 0
+        WHERE instructions_yn = 1 AND year < (SELECT MAX(other.year) FROM products other WHERE {BASE_SQL.format('other')} = {BASE_SQL.format('products')})''')
+    return cursor.rowcount
 
 def main():
     parser = argparse.ArgumentParser()
@@ -64,9 +71,12 @@ def main():
         if index % 100 == 0 or index == len(bases):
             print(f'확인 {index:,}/{len(bases):,} · 설명서 있음 {found:,} · 없음 {missing:,} · 오류 {failed:,}', flush=True)
         time.sleep(args.delay)
+    corrected = keep_newest_only(db)
     db.commit()
     db.close()
     print(f'확인 완료: 설명서 있음 {found:,}개, 없음 {missing:,}개, 네트워크 오류 {failed:,}개(다음 실행 때 다시 확인).', flush=True)
+    if corrected:
+        print(f'기본 번호가 더 최신 제품과 겹쳐 설명서 없음으로 바꾼 제품 {corrected:,}개', flush=True)
 
 if __name__ == '__main__':
     main()
