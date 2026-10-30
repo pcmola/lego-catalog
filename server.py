@@ -110,7 +110,7 @@ def auto_expand_search_terms(value):
         response = client.chat.completions.create(
             model=model,
             messages=[
-                {'role': 'system', 'content': 'LEGO 카탈로그 검색어 확장기입니다. 첫 번째 항목은 사용자의 한국어 검색어를 가장 직접적으로 옮긴 영어 표현으로 쓰고, 나머지는 LEGO 제품 데이터에 있을 법한 영어 제품명과 테마명으로 채우세요. "lego", "lego city"처럼 거의 모든 제품에 해당하는 일반어는 쓰지 마세요. 설명 없이 쉼표로 구분된 검색어만 1~5개 출력하세요.'},
+                {'role': 'system', 'content': 'LEGO 카탈로그 검색어 확장기입니다. 첫 번째 항목은 사용자의 한국어 검색어를 가장 직접적으로 옮긴 영어 표현으로 쓰고, 나머지는 LEGO 제품 데이터에 있을 법한 영어 제품명과 테마명으로 채우세요. 검색어가 "중장비"처럼 여러 종류를 묶는 말이면, "mobile crane"처럼 꾸밈말을 붙인 구 대신 제품명에 그대로 쓰이는 한 단어(예: crane, excavator, bulldozer)로 종류를 나열하세요. "lego", "lego city"처럼 거의 모든 제품에 해당하는 일반어는 쓰지 마세요. 설명 없이 쉼표로 구분된 검색어만 1~8개 출력하세요.'},
                 {'role': 'user', 'content': key},
             ],
         )
@@ -118,7 +118,7 @@ def auto_expand_search_terms(value):
         terms = tuple(dict.fromkeys(
             term.strip() for term in re.split(r'[,\n]', raw)
             if re.fullmatch(r'[a-z][a-z0-9 -]{1,40}', term.strip())
-        ))[:5]
+        ))[:8]
     except Exception:
         # 일시적인 API 오류는 DB에 남기지 않아 다음 서버 실행에서 다시 시도합니다.
         AUTO_SEARCH_CACHE[key] = ()
@@ -379,6 +379,30 @@ def refresh_bundle_sets(db):
     db.executemany('UPDATE products SET bundle_sets = ? WHERE number = ?', [(count, number) for number, count in bundles])
     db.commit()
 
+def refresh_root_themes(db):
+    """Store each product's top-level Rebrickable theme so category filters catch BrickLink sub-themes like Technic > Fire."""
+    columns = {row[1] for row in db.execute('PRAGMA table_info(products)').fetchall()}
+    if 'root_theme' not in columns:
+        db.execute('ALTER TABLE products ADD COLUMN root_theme TEXT')
+    if not REBRICKABLE_DB.is_file():
+        db.commit()
+        return
+    try:
+        source = sqlite3.connect(REBRICKABLE_DB)
+        themes = {theme_id: (name, parent_id) for theme_id, name, parent_id in source.execute('SELECT id, name, parent_id FROM themes')}
+        sets = source.execute('SELECT set_num, theme_id FROM sets').fetchall()
+        source.close()
+    except sqlite3.Error:
+        db.commit()
+        return
+    def root(theme_id):
+        while theme_id in themes and themes[theme_id][1]:
+            theme_id = themes[theme_id][1]
+        return themes.get(theme_id, ('', None))[0]
+    db.execute('UPDATE products SET root_theme = NULL')
+    db.executemany('UPDATE products SET root_theme = ? WHERE number = ?', [(root(theme_id), number) for number, theme_id in sets])
+    db.commit()
+
 REBRICKABLE_SETS = {'mtime': None, 'numbers': frozenset()}
 
 def rebrickable_numbers():
@@ -446,7 +470,8 @@ def term_condition(terms, match_all=False):
     pattern = r'\b(?:' + '|'.join(re.escape(term) for term in terms) + r')(?:s|es)?\b'
     number_clause = ' OR '.join('lower(number) LIKE ?' for _ in terms)
     # 구분자를 넣어 제품명 끝과 테마 앞 단어가 이어져 'train station' 같은 구로 잘못 맞지 않게 합니다.
-    sql = f"({number_clause} OR word_match(?, lower(title || ' | ' || ifnull(theme, '') || ' | ' || ifnull(aliases, ''))))"
+    # 'WALL•E'처럼 가운데 점을 쓴 제품명도 'wall-e'로 찾을 수 있게 점을 하이픈으로 바꿔 비교합니다.
+    sql = f"({number_clause} OR word_match(?, replace(lower(title || ' | ' || ifnull(theme, '') || ' | ' || ifnull(aliases, '')), '•', '-')))"
     return sql, [f'%{term}%' for term in terms] + [pattern]
 
 def ensure_column_comments(db):
@@ -473,10 +498,12 @@ def ensure_instructions_column(db):
 
 def has_instructions(number, year, instructions_yn):
     # 확인 스크립트 결과가 있으면 그대로 쓰고, 확인 전이면 거의 모두 설명서가 있는 2015년 이후 제품만 있다고 봅니다.
-    # 단, '2D001164'·'EMMET' 같은 판촉·비매품 번호는 LEGO 설명서가 없으므로 숫자로만 된 번호에만 적용합니다.
+    # 단, '2D001164'·'EMMET' 같은 판촉·비매품 번호와 412501·892406 같은 6자리 이상 잡지 부록·폴리백 번호는
+    # LEGO 설명서 페이지가 비어 있으므로 4~5자리 숫자 번호에만 적용합니다.
     if instructions_yn is not None:
         return bool(instructions_yn)
-    return int(year or 0) >= INSTRUCTIONS_FROM_YEAR and str(number).split('-')[0].isdigit()
+    base = str(number).split('-')[0]
+    return int(year or 0) >= INSTRUCTIONS_FROM_YEAR and base.isdigit() and len(base) <= 5
 
 def instructions_url(number):
     return f'https://www.lego.com/ko-kr/service/building-instructions/{quote(str(number).split("-")[0])}'
@@ -493,6 +520,7 @@ def init_db():
             ensure_instructions_column(check)
             refresh_image_sources(check)
             refresh_bundle_sets(check)
+            refresh_root_themes(check)
             check.close()
             return
         check.close()
@@ -537,6 +565,7 @@ def init_db():
     db.executemany('UPDATE products SET bundle_sets = ?, instructions_yn = ? WHERE number = ?', [(row['bundle_sets'], row['instructions_yn'], number) for number, row in previous.items()])
     db.commit()
     refresh_bundle_sets(db)
+    refresh_root_themes(db)
     db.close()
 
 class CatalogHandler(SimpleHTTPRequestHandler):
@@ -682,19 +711,26 @@ class CatalogHandler(SimpleHTTPRequestHandler):
                 args.append(f'%{query}%')
             else:
                 conditions.append('CAST(pieces AS INTEGER) > 0')
+        if params.get('instructions', ['0'])[0] == '1':
+            # has_instructions()와 같은 기준: 확인 결과가 있으면 그 값, 없으면 2015년 이후의 4~5자리 숫자 번호만 있다고 봅니다.
+            base = "CASE WHEN instr(number, '-') > 0 THEN substr(number, 1, instr(number, '-') - 1) ELSE number END"
+            conditions.append(f"(instructions_yn = 1 OR (instructions_yn IS NULL AND year >= ? AND {base} NOT GLOB '*[^0-9]*' AND length({base}) BETWEEN 1 AND 5))")
+            args.append(INSTRUCTIONS_FROM_YEAR)
         if categories:
             all_terms = tuple(term for values in CATEGORY_TERMS.values() for term in values)
+            # BrickLink 하위 테마(Technic > Fire 등)는 theme에 'Fire'만 남으므로 Rebrickable 최상위 테마도 함께 비교합니다.
+            theme_text = "lower(ifnull(theme, '') || ' | ' || ifnull(root_theme, ''))"
             category_clauses = []
             for selected in categories:
                 if selected == 'other':
                     override_placeholders = ','.join('?' for _ in BRICKLINK_CATEGORY_OVERRIDES)
-                    category_clauses.append('NOT (' + ' OR '.join('lower(theme) LIKE ?' for _ in all_terms) + f" OR number IN ({override_placeholders}))")
+                    category_clauses.append('NOT (' + ' OR '.join(f'{theme_text} LIKE ?' for _ in all_terms) + f" OR number IN ({override_placeholders}))")
                     args.extend(f'%{term}%' for term in all_terms)
                     args.extend(BRICKLINK_CATEGORY_OVERRIDES)
                 else:
                     terms = CATEGORY_TERMS.get(selected, ())
                     if terms:
-                        theme_clause = ' OR '.join('lower(theme) LIKE ?' for _ in terms)
+                        theme_clause = ' OR '.join(f'{theme_text} LIKE ?' for _ in terms)
                         included_override_categories = {selected}
                         if selected in ('icons', 'creator'):
                             included_override_categories.add('creator_expert')
@@ -708,15 +744,24 @@ class CatalogHandler(SimpleHTTPRequestHandler):
             if category_clauses:
                 conditions.append('(' + ' OR '.join(category_clauses) + ')')
         semantic = semantic_matches(query) if query else []
+        relevance_sql, relevance_args = '', []
         if query:
             # 영어·숫자 검색은 모든 단어를 포함해야 하고, 한국어는 LLM 확장어끼리 대체어이므로 하나만 맞으면 됩니다.
-            term_sql, term_args = term_condition(query_terms(query), match_all=not re.search(r'[가-힣]', query))
+            korean = bool(re.search(r'[가-힣]', query))
+            term_sql, term_args = term_condition(query_terms(query), match_all=not korean)
             term_conditions = [term_sql] if term_sql else []
             args.extend(term_args)
             # 키워드가 제품명에 없어도 의미가 가까운 제품은 함께 보여줍니다.
             if semantic:
                 term_conditions.append(f"number IN ({','.join('?' for _ in semantic)})")
                 args.extend(semantic)
+            # 검색어를 바로 옮긴 말(첫 확장어)이 맞는 제품 → 'disney' 같은 넓은 확장어만 맞는 제품 → 의미 검색으로 넓힌 제품 순으로 보여 줍니다.
+            if term_sql and korean:
+                direct_terms = [term for term in re.split(r'\s+', query.lower()) if term and term not in STOPWORDS] + list(auto_expand_search_terms(query)[:1])
+                direct_sql, direct_args = term_condition(direct_terms)
+                relevance_sql, relevance_args = f'CASE WHEN {direct_sql} THEN 0 WHEN {term_sql} THEN 1 ELSE 2 END ASC, ', direct_args + term_args
+            elif term_sql and semantic:
+                relevance_sql, relevance_args = f'CASE WHEN {term_sql} THEN 0 ELSE 1 END ASC, ', list(term_args)
             if term_conditions:
                 conditions.append('(' + ' OR '.join(term_conditions) + ')')
         # 연도 칩은 연도를 뺀 나머지 조건에서 제품이 있는 해만 보여 주도록 연도 조건을 마지막에 붙입니다.
@@ -733,19 +778,21 @@ class CatalogHandler(SimpleHTTPRequestHandler):
         elif sort == 'number_desc':
             order_by = 'number_sort DESC, number DESC'
         # 부품 순 정렬에서는 여러 세트를 묶은 상품이 단일 세트 사이에 섞이지 않도록 뒤로 보냅니다.
+        # 적은 순에서는 부품 수 정보가 없는 제품을 맨 앞에, 많은 순에서는 맨 뒤에 둡니다.
         elif sort == 'pieces_asc':
-            order_by = "CASE WHEN CAST(pieces AS INTEGER) <= 0 OR pieces = '—' THEN 1 ELSE 0 END ASC, CASE WHEN bundle_sets > 0 THEN 1 ELSE 0 END ASC, CAST(pieces AS INTEGER) ASC, number_sort ASC, number ASC"
+            order_by = "CASE WHEN CAST(pieces AS INTEGER) <= 0 OR pieces = '—' THEN 1 ELSE 0 END DESC, CASE WHEN bundle_sets > 0 THEN 1 ELSE 0 END ASC, CAST(pieces AS INTEGER) ASC, number_sort ASC, number ASC"
         elif sort == 'pieces_desc':
             order_by = "CASE WHEN CAST(pieces AS INTEGER) <= 0 OR pieces = '—' THEN 1 ELSE 0 END ASC, CASE WHEN bundle_sets > 0 THEN 1 ELSE 0 END ASC, CAST(pieces AS INTEGER) DESC, number_sort ASC, number ASC"
         elif sort == 'year_asc':
             order_by = "year ASC, CASE WHEN pieces LIKE '0 %' OR pieces = '—' THEN 1 ELSE 0 END ASC, number_sort ASC, number ASC"
         else:
             order_by = "year DESC, CASE WHEN pieces LIKE '0 %' OR pieces = '—' THEN 1 ELSE 0 END ASC, number_sort ASC, number ASC"
+        order_by = relevance_sql + order_by
         with span('sqlite_query', terms=query_terms(query), semantic_matches=len(semantic), filters=conditions) as query_span:
             db = connect()
             total = db.execute(f'SELECT COUNT(*) FROM products{where}', args).fetchone()[0]
             rows = db.execute(f'''SELECT number,title,theme,year,era,pieces,aliases,image,bricklink_url,bundle_sets,instructions_yn
-              FROM products{where} ORDER BY {order_by} LIMIT ? OFFSET ?''', args + [limit, offset]).fetchall()
+              FROM products{where} ORDER BY {order_by} LIMIT ? OFFSET ?''', args + relevance_args + [limit, offset]).fetchall()
             years = [row[0] for row in db.execute(f'SELECT DISTINCT year FROM products{year_where} ORDER BY year', year_args)] if era != 'all' and offset == 0 else None
             db.close()
             query_span.set(total=total, returned=len(rows), result_numbers=[row['number'] for row in rows[:6]])

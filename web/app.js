@@ -7,6 +7,7 @@ const resultCount = document.querySelector('#resultCount');
 const categoryFilter = document.querySelector('#categoryFilter');
 const includeAccessories = document.querySelector('#includeAccessories');
 const accessoryLabel = document.querySelector('#accessoryLabel');
+const instructionsOnly = document.querySelector('#instructionsOnly');
 const categoryNames = [['ninjago','닌자고'],['city','시티'],['technic','테크닉'],['friends','프렌즈'],['icons','아이콘 (크리에이터 익스퍼트)'],['ideas','아이디어'],['mindstorms','마인드스톰'],['castle','캐슬'],['classic','클래식'],['brickheadz','브릭헤즈'],['creator','크리에이터'],['modular','모듈러'],['disney','디즈니'],['starwars','스타워즈'],['bionicle','바이오니클'],['duplo','듀플로'],['superheroes','슈퍼히어로'],['speedchampions','스피드챔피언'],['minifigures','미니피겨'],['other','기타']].sort((a, b) => {
   if (a[0] === 'other') return 1;
   if (b[0] === 'other') return -1;
@@ -42,9 +43,11 @@ let isLoading = false;
 let fillTimer = null;
 let pendingLinkChecks = 0;
 const PAGE_SIZE = 20;
+// 처음 목록은 40개를 보여 주고, 더 보기는 PAGE_SIZE만큼 불러옵니다.
+const FIRST_PAGE_SIZE = 40;
 let firstPageFillComplete = false;
 let firstPageFillInProgress = false;
-const CATALOG_STATE_KEY = 'bricklog.catalogState';
+const CATALOG_STATE_KEY = 'brickdex.catalogState';
 const IMAGE_CACHE_VERSION = '20261026-hq2';
 const imageUrl = value => `${value}${String(value).includes('?') ? '&' : '?'}v=${IMAGE_CACHE_VERSION}`;
 const classicEraButton = document.querySelector('[data-era="classic"]');
@@ -66,6 +69,7 @@ function saveCatalogState() {
     activeYear,
     activeCategories,
     includeAccessories: includeAccessories.checked,
+    instructionsOnly: instructionsOnly.checked,
     sortMode,
     yearDirection,
     scrollY: window.scrollY,
@@ -94,6 +98,7 @@ function restoreCatalogState() {
   sortMode = state.sortMode || 'year_desc';
   yearDirection = state.yearDirection || (sortMode === 'year_asc' ? 'asc' : 'desc');
   includeAccessories.checked = Boolean(state.includeAccessories);
+  instructionsOnly.checked = Boolean(state.instructionsOnly);
   updateAccessoryLabel();
   eraButtons.forEach(button => button.classList.toggle('active', button.dataset.era === activeEra));
   showYearFilters(activeEra);
@@ -113,9 +118,9 @@ function queuePageFill() {
   clearTimeout(fillTimer);
   fillTimer = setTimeout(() => {
     const visible = grid.querySelectorAll('.set-card:not([hidden])').length;
-    if (!firstPageFillComplete && !firstPageFillInProgress && !isLoading && pendingLinkChecks === 0 && visible < PAGE_SIZE && offset < total) {
+    if (!firstPageFillComplete && !firstPageFillInProgress && !isLoading && pendingLinkChecks === 0 && visible < FIRST_PAGE_SIZE && offset < total) {
       firstPageFillInProgress = true;
-      loadProducts(false, Math.min(PAGE_SIZE - visible, total - offset));
+      loadProducts(false, Math.min(FIRST_PAGE_SIZE - visible, total - offset));
     }
   }, 250);
 }
@@ -195,7 +200,7 @@ async function hydrateLinks(card) {
     if (pendingLinkChecks === 0) {
       if (firstPageFillInProgress) {
         firstPageFillInProgress = false;
-        firstPageFillComplete = grid.querySelectorAll('.set-card:not([hidden])').length >= PAGE_SIZE || offset >= total;
+        firstPageFillComplete = grid.querySelectorAll('.set-card:not([hidden])').length >= FIRST_PAGE_SIZE || offset >= total;
       }
       queuePageFill();
     }
@@ -215,7 +220,7 @@ function bindCards() {
   });
 }
 
-async function loadProducts(reset = false, batchLimit = PAGE_SIZE) {
+async function loadProducts(reset = false, batchLimit = reset ? FIRST_PAGE_SIZE : PAGE_SIZE) {
   if (!reset && isLoading) return;
   if (reset) {
     offset = 0;
@@ -230,7 +235,7 @@ async function loadProducts(reset = false, batchLimit = PAGE_SIZE) {
   }
   const currentRequest = ++requestId;
   isLoading = true;
-    const params = new URLSearchParams({q: search.value.trim(), era: activeEra, year: activeYear, category: activeCategories, accessories: includeAccessories.checked ? '1' : '0', sort: sortMode, limit: String(batchLimit), offset: String(offset)});
+    const params = new URLSearchParams({q: search.value.trim(), era: activeEra, year: activeYear, category: activeCategories, accessories: includeAccessories.checked ? '1' : '0', instructions: instructionsOnly.checked ? '1' : '0', sort: sortMode, limit: String(batchLimit), offset: String(offset)});
   try {
     const response = await fetch(`/api/products?${params}`, {cache: 'no-store'});
     if (!response.ok) throw new Error('SQLite API 응답 오류');
@@ -325,6 +330,7 @@ includeAccessories.addEventListener('change', () => {
   // 부품 없는 제품 포함은 현재 선택한 연대 안에서만 결과를 확장합니다.
   refresh();
 });
+instructionsOnly.addEventListener('change', refresh);
 sortYearButton.addEventListener('click', () => {
   yearDirection = yearDirection === 'desc' ? 'asc' : 'desc';
   sortMode = `year_${yearDirection}`;

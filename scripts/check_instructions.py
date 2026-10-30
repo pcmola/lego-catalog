@@ -42,19 +42,25 @@ def main():
     parser.add_argument('--delay', type=float, default=1.0, help='요청 사이 대기 시간(초). LEGO 서버에 부담을 주지 않도록 1초 이상을 권장')
     parser.add_argument('--limit', type=int, default=0, help='확인할 최대 제품 번호 수. 0이면 전체')
     parser.add_argument('--recheck', action='store_true', help='이미 확인한 제품도 다시 확인')
+    parser.add_argument('--long-numbers', action='store_true', help=f'{INSTRUCTIONS_FROM_YEAR}년 이후 제품 중 확인 전에는 설명서 없음으로 보는 6자리 이상 숫자 번호(잡지 부록·폴리백 등)를 확인')
     args = parser.parse_args()
 
     init_db()
     db = sqlite3.connect(DB_PATH)
-    # 2015년 이후 제품은 확인 없이 링크를 보여 주므로, 화면에 보이는 그 이전 제품만 확인합니다.
     condition = '' if args.recheck else ' AND instructions_yn IS NULL'
-    rows = db.execute(f'SELECT number FROM products WHERE visible_yn = 1 AND year < ?{condition} ORDER BY year DESC, number_sort', (INSTRUCTIONS_FROM_YEAR,)).fetchall()
+    if args.long_numbers:
+        rows = db.execute(f'SELECT number FROM products WHERE visible_yn = 1 AND year >= ?{condition} ORDER BY year DESC, number_sort', (INSTRUCTIONS_FROM_YEAR,)).fetchall()
+        rows = [row for row in rows if row[0].split('-')[0].isdigit() and len(row[0].split('-')[0]) >= 6]
+    else:
+        # 2015년 이후 4~5자리 번호 제품은 확인 없이 링크를 보여 주므로, 화면에 보이는 그 이전 제품만 확인합니다.
+        rows = db.execute(f'SELECT number FROM products WHERE visible_yn = 1 AND year < ?{condition} ORDER BY year DESC, number_sort', (INSTRUCTIONS_FROM_YEAR,)).fetchall()
     # 설명서 주소는 '-1', '-2'를 뗀 번호를 쓰므로 같은 번호는 한 번만 요청합니다.
     groups = {}
     for (number,) in rows:
         groups.setdefault(number.split('-')[0], []).append(number)
     bases = list(groups)[:args.limit] if args.limit > 0 else list(groups)
-    print(f'조립설명서 확인 대상: {INSTRUCTIONS_FROM_YEAR}년 이전 제품 {len(rows):,}개 (요청할 번호 {len(bases):,}개, 예상 {len(bases) * (args.delay + 0.5) / 3600:.1f}시간)', flush=True)
+    target = f'{INSTRUCTIONS_FROM_YEAR}년 이후 6자리 이상 번호 제품' if args.long_numbers else f'{INSTRUCTIONS_FROM_YEAR}년 이전 제품'
+    print(f'조립설명서 확인 대상: {target} {len(rows):,}개 (요청할 번호 {len(bases):,}개, 예상 {len(bases) * (args.delay + 0.5) / 3600:.1f}시간)', flush=True)
 
     found = missing = failed = 0
     for index, base in enumerate(bases, 1):

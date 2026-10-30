@@ -9375,7 +9375,7 @@
     "aliases": "",
     "image": "/images/00-1.jpg",
     "api_source": "legacy",
-    "image_source": "lowres_kept",
+    "image_source": "bricklink",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=00-1",
     "visible_yn": 0
   },
@@ -13645,7 +13645,7 @@
     "aliases": "",
     "image": "/images/00-4.jpg",
     "api_source": "legacy",
-    "image_source": "lowres_kept",
+    "image_source": "bricklink",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=00-4",
     "visible_yn": 0
   },
@@ -239322,7 +239322,7 @@
     "year": 2017,
     "era": "2010s",
     "pieces": "1106 pcs",
-    "aliases": "",
+    "aliases": "소방차 fire truck airport fire",
     "image": "/images/42068-1.jpg",
     "api_source": "rebrickable",
     "image_source": "rebrickable",
