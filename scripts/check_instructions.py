@@ -43,12 +43,15 @@ def main():
     parser.add_argument('--limit', type=int, default=0, help='확인할 최대 제품 번호 수. 0이면 전체')
     parser.add_argument('--recheck', action='store_true', help='이미 확인한 제품도 다시 확인')
     parser.add_argument('--long-numbers', action='store_true', help=f'{INSTRUCTIONS_FROM_YEAR}년 이후 제품 중 확인 전에는 설명서 없음으로 보는 6자리 이상 숫자 번호(잡지 부록·폴리백 등)를 확인')
+    parser.add_argument('--recent', action='store_true', help=f'{INSTRUCTIONS_FROM_YEAR}년 이후 제품을 번호 형식과 상관없이 모두 확인 (9090 XL Bulk Set처럼 4~5자리여도 설명서가 없는 제품을 찾기 위함)')
     args = parser.parse_args()
 
     init_db()
     db = sqlite3.connect(DB_PATH)
     condition = '' if args.recheck else ' AND instructions_yn IS NULL'
-    if args.long_numbers:
+    if args.recent:
+        rows = db.execute(f'SELECT number FROM products WHERE visible_yn = 1 AND year >= ?{condition} ORDER BY year DESC, number_sort', (INSTRUCTIONS_FROM_YEAR,)).fetchall()
+    elif args.long_numbers:
         rows = db.execute(f'SELECT number FROM products WHERE visible_yn = 1 AND year >= ?{condition} ORDER BY year DESC, number_sort', (INSTRUCTIONS_FROM_YEAR,)).fetchall()
         rows = [row for row in rows if row[0].split('-')[0].isdigit() and len(row[0].split('-')[0]) >= 6]
     else:
@@ -59,7 +62,7 @@ def main():
     for (number,) in rows:
         groups.setdefault(number.split('-')[0], []).append(number)
     bases = list(groups)[:args.limit] if args.limit > 0 else list(groups)
-    target = f'{INSTRUCTIONS_FROM_YEAR}년 이후 6자리 이상 번호 제품' if args.long_numbers else f'{INSTRUCTIONS_FROM_YEAR}년 이전 제품'
+    target = f'{INSTRUCTIONS_FROM_YEAR}년 이후 제품' if args.recent else f'{INSTRUCTIONS_FROM_YEAR}년 이후 6자리 이상 번호 제품' if args.long_numbers else f'{INSTRUCTIONS_FROM_YEAR}년 이전 제품'
     print(f'조립설명서 확인 대상: {target} {len(rows):,}개 (요청할 번호 {len(bases):,}개, 예상 {len(bases) * (args.delay + 0.5) / 3600:.1f}시간)', flush=True)
 
     found = missing = failed = 0

@@ -58,9 +58,9 @@ lego-catalog/
 ├─ server.py            서버 진입점 (python server.py)
 ├─ trace_log.py         서버 동작·검색 과정 로그
 ├─ requirements.txt
-├─ .env / .env.example  Azure OpenAI·Rebrickable 키 (.env는 저장소에 올리지 않음)
+├─ .env / .env.example  Azure OpenAI·Rebrickable·BrickLink 키 (.env는 저장소에 올리지 않음)
 ├─ web/                 화면 파일 (index.html, detail.html, app.js, detail.js, styles.css, favicon.svg)
-├─ scripts/             데이터 수집·갱신 스크립트 (collect_rebrickable.py, merge_rebrickable.py, download_images.py, validate_bricklink.py, check_instructions.py)
+├─ scripts/             데이터 수집·갱신 스크립트 (collect_rebrickable.py, merge_rebrickable.py, download_images.py, validate_bricklink.py, check_instructions.py, collect_bricklink.py)
 ├─ data/                rebrickable.db, products.json, catalog.db, images/
 └─ logs/traces/         검색·요청 trace 로그 (JSONL)
 ```
@@ -85,6 +85,11 @@ OPENAI_MODEL=
 OPENAI_EMBED_MODEL=
 # Rebrickable API 키 (rebrickable.com > Settings > API)
 REBRICKABLE_API_KEY=
+# BrickLink API 키 4개 (판매자 등록 계정만 발급 가능, 선택)
+BRICKLINK_CONSUMER_KEY=
+BRICKLINK_CONSUMER_SECRET=
+BRICKLINK_TOKEN_VALUE=
+BRICKLINK_TOKEN_SECRET=
 ```
 
 > 주석은 반드시 별도 줄에 씁니다. `OPENAI_MODEL=gpt-4o  # 설명`처럼 값 뒤에 붙이면 `# 설명`까지 값으로 읽힙니다. `.env`는 `.gitignore`에 들어 있어 저장소에 올라가지 않습니다.
@@ -95,6 +100,7 @@ REBRICKABLE_API_KEY=
 | `OPENAI_MODEL` | 한국어 검색어를 영어 제품명·테마명으로 자동 확장, AI 답변(`/api/ask`) |
 | `OPENAI_EMBED_MODEL` | 의미 검색: 제품명에 검색어가 없어도 뜻이 가까운 제품을 함께 표시 |
 | `REBRICKABLE_API_KEY` | `scripts/collect_rebrickable.py`로 세트·테마·이미지 URL 수집 (데이터 갱신 시에만 필요) |
+| `BRICKLINK_*` 4개 | `scripts/collect_bricklink.py`로 비어 있는 부품 수 채우기 (선택) |
 
 ## 시스템 구성
 
@@ -165,7 +171,7 @@ flowchart TD
     KeyAND --> Merge
     Vec --> Merge
     Merge --> Filter["필터: 노출 제품 · 카테고리 · 연대 · 부품 없는 제품"]
-    Filter --> Sort["정렬<br/>부품 순 정렬은 묶음 상품을 뒤로"]
+    Filter --> Sort["정렬<br/>검색어 직접 일치 → 넓은 확장어 → 의미 검색 순<br/>각 묶음 안에서는 선택한 정렬, 부품 순은 묶음 상품을 뒤로"]
     Sort --> Result(["📦 결과 카드"])
 
     classDef step fill:#DCFCE7,stroke:#16A34A,color:#14532D
@@ -182,6 +188,18 @@ flowchart TD
 - `기차`, `열차`, `철도`, `기관차`와 `train`, `railway`, `locomotive` 등은 `server.py`의 동의어 사전으로 서로 확장합니다.
 - 제품 번호는 부분 일치로 비교합니다. `10305`로 `10305-1`을 찾을 수 있습니다.
 - 영어·숫자 검색은 모든 단어를 포함해야 합니다(`fire truck` → 소방차만). 한국어 검색은 LLM 확장어끼리 서로 대체어라서 하나만 맞으면 됩니다.
+- `WALL•E`처럼 가운데 점(`•`)을 쓴 제품명은 하이픈으로 바꿔 비교하므로 `wall-e`로도 찾습니다.
+- 이름만으로 찾기 어려운 제품은 `aliases`에 검색어를 직접 넣습니다. 예: 42068 Airport Rescue Vehicle → `소방차 fire truck airport fire`. `aliases`는 키워드 검색에만 쓰이고 상세 화면에는 보이지 않습니다.
+
+### 결과 순서
+
+검색어가 있으면 결과를 세 묶음으로 나눠 보여 주고, 각 묶음 안에서는 화면에서 고른 정렬을 따릅니다. 결과 개수는 바뀌지 않고 순서만 바뀝니다.
+
+1. 검색어 자체나 LLM의 첫 번째 확장어(검색어를 바로 옮긴 말)가 맞는 제품. 예: `월e` → `wall-e`
+2. `disney`, `pixar`처럼 넓은 확장어만 맞는 제품
+3. 의미 검색으로 넓힌 제품. 예: `고흐` → 모네·클림트 작품
+
+LLM 확장 지시문은 `중장비`처럼 여러 종류를 묶는 말을 `mobile crane` 같은 구 대신 `crane`, `excavator`처럼 제품명에 그대로 쓰이는 한 단어로 풀도록 합니다. 지시문을 바꾸기 전에 저장된 확장 결과는 `search_expansions`에 그대로 남으므로, 다시 만들려면 아래 캐시 초기화를 씁니다.
 
 ### 의미 검색
 
@@ -227,7 +245,7 @@ flowchart LR
     Visible --> DB
     LG(["LEGO.com<br/>조립설명서 페이지"]) -->|scripts/check_instructions.py| Instr["instructions_yn"]
     Instr --> DB
-    RB -->|"server.py 시작 시"| Bundle["bundle_sets<br/>image_source"]
+    RB -->|"server.py 시작 시"| Bundle["bundle_sets<br/>image_source<br/>root_theme"]
     Bundle --> DB
     DB -->|"백그라운드 임베딩"| Emb[("product_embeddings")]
 
@@ -259,13 +277,15 @@ flowchart LR
 | `visible_yn` | BrickLink 페이지와 실제 이미지가 모두 있으면 `1` |
 | `bundle_sets` | 함께 포장된 하위 세트 수. 2개 이상이면 묶음 상품, 아니면 `0` |
 | `instructions_yn` | LEGO 조립설명서 PDF 존재 여부. `1` 있음, `0` 없음, `NULL` 미확인 |
+| `root_theme` | Rebrickable 최상위 테마. `theme`이 `Fire`처럼 하위 테마 이름만 남은 제품도 카테고리(테크닉 등)에 포함하기 위해 씀 |
 | `number_sort` | 제품 번호 숫자 정렬용 내부 값 |
 
 - 컬럼 설명은 `column_comments` 테이블에도 기록됩니다. 새 컬럼을 추가할 때는 반드시 `server.py`의 `COLUMN_COMMENTS`에도 설명을 추가합니다.
 - `pieces`는 JSON을 가져올 때 `normalize_pieces()`로 정규화합니다. 원본의 `5,195 pcs`, `291.0 pcs`, `-1.0 pcs` 같은 값이 정렬을 틀어지게 하기 때문입니다.
 - `bundle_sets`는 서버 시작 시 `data/rebrickable.db`의 인벤토리(`inventory_sets`)로 계산합니다. "세트 + 보관함"처럼 하위 세트가 1개인 구성은 묶음으로 보지 않습니다.
 - 목록 API는 `visible_yn = 1`인 제품만 반환하므로, 화면 로딩 중 외부 링크를 제품별로 확인하지 않습니다.
-- 조립설명서 링크는 `instructions_yn = 1`이면 표시합니다. 미확인(`NULL`)이면 2015년 이후이면서 번호가 숫자로만 된 제품에만 표시합니다. 표본 확인에서 2015년 이후 제품은 모두 설명서가 있었기 때문입니다.
+- 조립설명서 링크는 `instructions_yn = 1`이면 표시합니다. 미확인(`NULL`)이면 2015년 이후이면서 번호가 4자리 또는 5자리 숫자인 제품에만 표시합니다. 6자리 이상 번호는 잡지 부록·폴리백·판촉품이라 거의 설명서가 없기 때문입니다(전수 확인 1,418개 중 6개만 있음). 2015년 이후 노출 제품은 2026년 10월에 모두 확인해서 현재 미확인은 없습니다. 4자리·5자리 번호도 약 10%(5,892개 중 582개)는 설명서가 없었습니다(예: 9090 XL Bulk Set, 2015년 듀플로 일부).
+- `root_theme`은 서버 시작 시 `data/rebrickable.db`의 테마 계층에서 최상위 테마를 찾아 채웁니다. 카테고리 필터는 `theme`과 `root_theme`을 함께 비교하고, '기타'도 같은 기준으로 제외합니다.
 - 설명서 주소는 `-1`, `-2`를 뗀 기본 번호로 만들기 때문에, `1250-1`(1999)과 `1250-2`(1955)처럼 기본 번호가 겹치면 LEGO 페이지는 최신 제품의 설명서를 보여 줍니다. 그래서 확인 스크립트는 기본 번호가 겹치는 제품 중 가장 최신 제품에만 `instructions_yn = 1`을 남기고, 더 오래된 제품은 `0`으로 바꿉니다.
 
 ## 데이터 갱신
@@ -299,15 +319,28 @@ python scripts/validate_bricklink.py --only-hidden  # 숨겨진 제품 중 이�
 
 `--only-hidden`은 이미 보이는 제품은 다시 확인하지 않습니다. 새 제품을 추가했거나 이미지를 새로 받은 뒤에 쓰기 좋습니다. 이미 보이는 제품의 BrickLink 페이지가 사라졌는지까지 확인하려면 전체 검증을 실행합니다.
 
-**5. 조립설명서 확인** (선택): 화면에 보이는 2015년 이전 제품에 LEGO 한국어 조립설명서가 있는지 확인해 `products.instructions_yn`에 저장합니다. LEGO 페이지는 설명서가 없어도 정상으로 열리므로, 페이지 안에 설명서 PDF 주소가 있는지로 판단합니다. 받은 페이지는 확인만 하고 저장하지 않습니다.
+**5. 조립설명서 확인** (선택): 화면에 보이는 제품에 LEGO 한국어 조립설명서가 있는지 확인해 `products.instructions_yn`에 저장합니다. 옵션 없이 실행하면 2015년 이전 제품만 확인합니다. LEGO 페이지는 설명서가 없어도 정상으로 열리므로, 페이지 안에 설명서 PDF 주소가 있는지로 판단합니다. 받은 페이지는 확인만 하고 저장하지 않습니다.
 
 ```powershell
 python scripts/check_instructions.py            # 미확인 제품만, 1초에 1개 (약 1만 번호, 4시간 안팎)
 python scripts/check_instructions.py --limit 50 # 일부만 시험
 python scripts/check_instructions.py --recheck  # 이미 확인한 제품도 다시 확인
+python scripts/check_instructions.py --recent        # 2015년 이후 제품 전체 (약 6천 번호, 2시간 반)
+python scripts/check_instructions.py --long-numbers  # 2015년 이후 6자리 이상 번호만 (약 1,400개, 35분)
 ```
 
+새 제품을 추가한 뒤에는 `--recent`로 실행하면 아직 확인하지 않은 신제품만 확인합니다. 갓 나온 제품은 LEGO가 설명서를 늦게 올리는 경우가 있어 `0`으로 기록될 수 있으니, 몇 달 뒤 `--recent --recheck`로 다시 확인하면 좋습니다.
+
 중간에 멈춰도 결과가 25개마다 저장되므로, 다시 실행하면 남은 제품부터 이어서 확인합니다. 네트워크 오류가 난 제품은 미확인으로 남아 다음 실행 때 다시 확인합니다.
+
+**6. BrickLink 부품 수 채우기** (선택): 화면에 보이지만 부품 수가 비어 있는 제품(예: 00-2 Weetabix Promotional House)을 BrickLink 공식 API의 구성 부품 목록으로 채웁니다. 요청마다 OAuth 1.0(HMAC-SHA1) 서명을 붙이고, 대체 부품·짝 부품·여분을 뺀 부품(PART) 수량만 더합니다. 결과는 `products.json`과 `catalog.db`에 함께 쓰고, 확인한 제품은 `bricklink_pieces` 테이블에 남겨 다시 요청하지 않습니다.
+
+```powershell
+python scripts/collect_bricklink.py --limit 3  # 먼저 3개만 시험
+python scripts/collect_bricklink.py            # 전체, 1초에 1개
+```
+
+BrickLink API 키는 판매자(Seller)로 등록한 계정만 받을 수 있습니다. 일반 회원 계정으로 키 등록 페이지에 들어가면 "판매자 전용 구역" 안내가 나옵니다. API 한도는 하루 5,000회 정도입니다.
 
 ### 실행 결과 읽는 법
 
@@ -332,9 +365,11 @@ python scripts/check_instructions.py --recheck  # 이미 확인한 제품도 다
 ## 화면 기능
 
 - 제품 번호·이름·테마·별칭·자연어 검색 (한국어 포함)
-- 카테고리 필터, 연대 필터, 연대 선택 후 연도 단일 선택 (현재 조건에서 제품이 있는 연도만 표시)
-- 정렬: 최신 발매년도순, 제품 번호순, 부품 많은/적은 순
+- 카테고리 필터 (Rebrickable 최상위 테마 기준으로 하위 테마까지 포함), 연대 필터, 연대 선택 후 연도 단일 선택 (현재 조건에서 제품이 있는 연도만, 한 줄에 5개씩)
+- 정렬: 최신 발매년도순, 제품 번호순, 부품 많은/적은 순. 부품 적은 순에서는 부품 수 정보가 없는 제품이 맨 앞, 많은 순에서는 맨 뒤
 - 부품 없는 제품 포함 여부: 기본은 부품 수가 1개 이상인 제품만 표시. 켜면 부품 수가 0이거나 알 수 없는 미니피규어 묶음·증정품·서비스 팩 등도 표시
+- 조립설명서 있는 제품만: 켜면 조립설명서 링크가 있는 제품만 표시. LEGO.com이 옛 제품 설명서를 거의 제공하지 않아 1990년 이전 제품은 모두 빠짐
+- 처음 목록은 40개, 더 보기는 20개씩
 - 묶음 상품 표시: 카드와 상세 화면에 "세트 N개 묶음"
 - BrickLink 링크가 확인된 제품만 표시
 - 카드와 상세 화면에 조립설명서(LEGO 한국어), BrickLink, Rebrickable 링크
@@ -353,6 +388,7 @@ python scripts/check_instructions.py --recheck  # 이미 확인한 제품도 다
 | `scripts/download_images.py` | Rebrickable 공식 이미지 URL·Brickset 이미지 다운로드, placeholder 처리 |
 | `scripts/validate_bricklink.py` | BrickLink 제품 페이지 검증, `visible_yn` 갱신 |
 | `scripts/check_instructions.py` | LEGO 조립설명서 존재 확인, `instructions_yn` 갱신 |
+| `scripts/collect_bricklink.py` | BrickLink API(OAuth 1.0)로 비어 있는 부품 수 채우기 |
 
 ## 문제 해결
 

@@ -305,7 +305,8 @@ COLUMN_COMMENTS = {
     'visible_yn': '목록 노출 여부: BrickLink URL과 실제 이미지가 모두 있으면 1',
     'number_sort': '제품 번호 숫자 정렬용 내부 값',
     'bundle_sets': '함께 포장된 하위 세트 수: 2개 이상이면 묶음 상품, 아니면 0',
-    'instructions_yn': 'LEGO 조립설명서 PDF 존재 여부: 1 있음, 0 없음, NULL 미확인(2015년 이후는 있다고 봄)',
+    'instructions_yn': 'LEGO 조립설명서 PDF 존재 여부: 1 있음, 0 없음, NULL 미확인(2015년 이후 4~5자리 숫자 번호만 있다고 봄)',
+    'root_theme': 'Rebrickable 최상위 테마: 카테고리 필터가 BrickLink 하위 테마(Technic > Fire 등)까지 찾을 때 사용',
 }
 
 def load_env():
