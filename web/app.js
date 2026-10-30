@@ -5,9 +5,8 @@ const loadMore = document.querySelector('#loadMore');
 const endOfList = document.querySelector('#endOfList');
 const resultCount = document.querySelector('#resultCount');
 const categoryFilter = document.querySelector('#categoryFilter');
-const includeAccessories = document.querySelector('#includeAccessories');
-const accessoryLabel = document.querySelector('#accessoryLabel');
 const instructionsOnly = document.querySelector('#instructionsOnly');
+const excludeBags = document.querySelector('#excludeBags');
 const categoryNames = [['ninjago','닌자고'],['city','시티'],['technic','테크닉'],['friends','프렌즈'],['icons','아이콘 (크리에이터 익스퍼트)'],['ideas','아이디어'],['mindstorms','마인드스톰'],['castle','캐슬'],['classic','클래식'],['brickheadz','브릭헤즈'],['creator','크리에이터'],['modular','모듈러'],['disney','디즈니'],['starwars','스타워즈'],['bionicle','바이오니클'],['duplo','듀플로'],['superheroes','슈퍼히어로'],['speedchampions','스피드챔피언'],['minifigures','미니피겨'],['other','기타']].sort((a, b) => {
   if (a[0] === 'other') return 1;
   if (b[0] === 'other') return -1;
@@ -58,18 +57,14 @@ function updateResultCount() {
   resultCount.textContent = `현재 표시 ${visible.toLocaleString()}개 / 전체 ${total.toLocaleString()}개`;
 }
 
-function updateAccessoryLabel() {
-  accessoryLabel.innerHTML = '<strong>부품수 정보 없는 제품 포함</strong>';
-}
-
 function saveCatalogState() {
   sessionStorage.setItem(CATALOG_STATE_KEY, JSON.stringify({
     search: search.value,
     activeEra,
     activeYear,
     activeCategories,
-    includeAccessories: includeAccessories.checked,
     instructionsOnly: instructionsOnly.checked,
+    excludeBags: excludeBags.checked,
     sortMode,
     yearDirection,
     scrollY: window.scrollY,
@@ -97,9 +92,8 @@ function restoreCatalogState() {
   activeCategories = state.activeCategories || 'all';
   sortMode = state.sortMode || 'year_desc';
   yearDirection = state.yearDirection || (sortMode === 'year_asc' ? 'asc' : 'desc');
-  includeAccessories.checked = Boolean(state.includeAccessories);
   instructionsOnly.checked = Boolean(state.instructionsOnly);
-  updateAccessoryLabel();
+  excludeBags.checked = Boolean(state.excludeBags);
   eraButtons.forEach(button => button.classList.toggle('active', button.dataset.era === activeEra));
   showYearFilters(activeEra);
   categoryChecks.querySelectorAll('input').forEach(input => {
@@ -157,7 +151,6 @@ function showYearFilters(era) {
     // 이미 선택한 연도를 다시 누르면 연대 전체로 돌아갑니다.
     activeYear = activeYear === button.dataset.year ? 'all' : button.dataset.year;
     if (activeYear !== 'all') button.classList.add('active');
-    updateAccessoryLabel();
     refresh();
   }));
 }
@@ -235,7 +228,7 @@ async function loadProducts(reset = false, batchLimit = reset ? FIRST_PAGE_SIZE 
   }
   const currentRequest = ++requestId;
   isLoading = true;
-    const params = new URLSearchParams({q: search.value.trim(), era: activeEra, year: activeYear, category: activeCategories, accessories: includeAccessories.checked ? '1' : '0', instructions: instructionsOnly.checked ? '1' : '0', sort: sortMode, limit: String(batchLimit), offset: String(offset)});
+    const params = new URLSearchParams({q: search.value.trim(), era: activeEra, year: activeYear, category: activeCategories, instructions: instructionsOnly.checked ? '1' : '0', bags: excludeBags.checked ? '0' : '1', sort: sortMode, limit: String(batchLimit), offset: String(offset)});
   try {
     const response = await fetch(`/api/products?${params}`, {cache: 'no-store'});
     if (!response.ok) throw new Error('SQLite API 응답 오류');
@@ -299,7 +292,6 @@ eraButtons.forEach(button => button.addEventListener('click', () => {
   eraButtons.find(item => item.dataset.era === activeEra)?.classList.add('active');
   activeYear = 'all';
   availableYears = null;
-  updateAccessoryLabel();
   showYearFilters(activeEra);
   refresh();
 }));
@@ -326,11 +318,8 @@ categoryChecks.addEventListener('change', event => {
   }
   refresh();
 });
-includeAccessories.addEventListener('change', () => {
-  // 부품 없는 제품 포함은 현재 선택한 연대 안에서만 결과를 확장합니다.
-  refresh();
-});
 instructionsOnly.addEventListener('change', refresh);
+excludeBags.addEventListener('change', refresh);
 sortYearButton.addEventListener('click', () => {
   yearDirection = yearDirection === 'desc' ? 'asc' : 'desc';
   sortMode = `year_${yearDirection}`;

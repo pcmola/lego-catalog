@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="styles.css?v=20261030-4" />
+    <link rel="stylesheet" href="styles.css?v=20261030-5" />
   </head>
   <body>
     <div class="shell">
@@ -54,7 +54,7 @@
                 <button class="pill active" data-era="all">전체</button><button class="pill" data-era="classic">클래식</button><button class="pill" data-era="80s">80s</button><button class="pill" data-era="90s">90s</button><button class="pill" data-era="2000s">2000s</button><button class="pill" data-era="2010s">2010s</button><button class="pill" data-era="2020s">2020s</button>
               </div>
               <div id="yearFilters" class="filter-pills year-filters" role="group" aria-label="연도 필터" hidden></div>
-              <div class="toggle-group"><label class="accessory-option"><input id="includeAccessories" type="checkbox" role="switch"><span id="accessoryLabel" class="accessory-copy"><strong>부품수 정보 없는 제품 포함</strong></span></label><label class="accessory-option"><input id="instructionsOnly" type="checkbox" role="switch"><span class="accessory-copy"><strong>조립설명서 있는 제품만</strong></span></label></div>
+              <div class="toggle-group"><label class="accessory-option"><input id="instructionsOnly" type="checkbox" role="switch"><span class="accessory-copy"><strong>조립설명서 있는 제품만</strong></span></label><label class="accessory-option"><input id="excludeBags" type="checkbox" role="switch"><span class="accessory-copy"><strong>폴리백·페이퍼백·메탈박스 제외</strong></span></label></div>
             </div>
           </div>
           <p id="resultCount" class="result-count" aria-live="polite"></p>
@@ -71,6 +71,6 @@
       <footer><span>브릭도감 · BRICKDEX / LEGO SET ARCHIVE</span><span>BUILD THE MEMORY.</span><span>© 2026</span></footer>
     </div>
     <button id="backToTop" class="back-to-top" type="button" aria-label="맨 위로 이동">맨 위로 ↑</button>
-    <script src="app.js?v=20261030-2"></script>
+    <script src="app.js?v=20261030-4"></script>
   </body>
 </html>

@@ -255,7 +255,8 @@ CATEGORY_TERMS = {
     # Traffic는 BrickLink에서 City의 하위 테마로 사용되므로 City에 포함합니다.
     'city': ('city', 'traffic'),
     'technic': ('technic',),
-    'friends': ('friends',), 'icons': ('icons', 'icon', 'creator expert'), 'ideas': ('ideas', 'idea'),
+    # BrickLink는 Modular Buildings를 Icons의 하위 분류로 두지만 Rebrickable은 별도 최상위 테마라, 아이콘에 모듈러도 함께 넣습니다.
+    'friends': ('friends',), 'icons': ('icons', 'icon', 'creator expert', 'modular buildings'), 'ideas': ('ideas', 'idea'),
     # BrickLink의 MINDSTORMS 하위 테마까지 하나의 카테고리로 묶습니다.
     'mindstorms': ('mindstorms', 'mindstorm', 'ev3', 'nxt', 'rcx'), 'castle': ('castle',),
     'classic': ('classic',), 'brickheadz': ('brickheadz',),
@@ -676,7 +677,7 @@ class CatalogHandler(SimpleHTTPRequestHandler):
         era = params.get('era', ['all'])[0]
         year = params.get('year', ['all'])[0]
         category = params.get('category', ['all'])[0]
-        accessories = params.get('accessories', ['0'])[0]
+        accessories = params.get('accessories', ['1'])[0]
         sort = params.get('sort', ['year_desc'])[0]
         offset = params.get('offset', ['0'])[0]
         limit = params.get('limit', ['48'])[0]
@@ -692,7 +693,7 @@ class CatalogHandler(SimpleHTTPRequestHandler):
         era = params.get('era', ['all'])[0]
         year = params.get('year', ['all'])[0]
         category = params.get('category', ['all'])[0]
-        accessories = params.get('accessories', ['0'])[0]
+        accessories = params.get('accessories', ['1'])[0]
         sort = params.get('sort', ['year_desc'])[0]
         try:
             limit = min(max(int(params.get('limit', ['48'])[0]), 1), 100)
@@ -705,6 +706,7 @@ class CatalogHandler(SimpleHTTPRequestHandler):
             conditions.append('era = ?')
             args.append(era)
         categories = [item for item in category.split(',') if item and item != 'all']
+        # 기본은 부품 수와 상관없이 모두 보여 줍니다. accessories=0을 주면 예전처럼 부품 수가 1개 이상인 제품만 남깁니다.
         if accessories == '0':
             # 제품 번호를 직접 검색하면 부품 수가 비어 있어도 해당 제품을 보여줍니다.
             if query and re.search(r'\d', query):
@@ -712,11 +714,20 @@ class CatalogHandler(SimpleHTTPRequestHandler):
                 args.append(f'%{query}%')
             else:
                 conditions.append('CAST(pieces AS INTEGER) > 0')
+        base = "CASE WHEN instr(number, '-') > 0 THEN substr(number, 1, instr(number, '-') - 1) ELSE number END"
         if params.get('instructions', ['0'])[0] == '1':
             # has_instructions()와 같은 기준: 확인 결과가 있으면 그 값, 없으면 2015년 이후의 4~5자리 숫자 번호만 있다고 봅니다.
-            base = "CASE WHEN instr(number, '-') > 0 THEN substr(number, 1, instr(number, '-') - 1) ELSE number END"
             conditions.append(f"(instructions_yn = 1 OR (instructions_yn IS NULL AND year >= ? AND {base} NOT GLOB '*[^0-9]*' AND length({base}) BETWEEN 1 AND 5))")
             args.append(INSTRUCTIONS_FROM_YEAR)
+        if params.get('bags', ['1'])[0] == '0':
+            # 포장 정보가 없어 번호로 구분합니다: 30xxx는 LEGO 폴리백, 6자리는 잡지 부록 페이퍼백·호일팩입니다.
+            # 6자리 중 910xxx(BrickLink Designer Program)와 0으로 시작하는 번호(010423 등)는 상자 제품이라 남깁니다.
+            # 7자리는 교육용 키트·판촉품이 섞여 있어 이름에 polybag이 들어간 제품만 뺍니다.
+            # L0으로 시작하는 번호(L0002277 등)는 2025년부터 쓰이는 잡지 부록 번호이고, 이름 끝이 '... Tin]'인 제품과
+            # 2D로 시작하는 번호(2D001164 Police Buggy 등, BrickLink 이름은 'Police Quad metal box')는 메탈박스 포장입니다.
+            conditions.append(f"""NOT (({base} NOT GLOB '*[^0-9]*' AND ((length({base}) = 5 AND {base} LIKE '30%')
+                OR (length({base}) = 6 AND {base} NOT LIKE '0%' AND {base} NOT LIKE '910%')))
+                OR number GLOB 'L0[0-9]*' OR number GLOB '2D[0-9]*' OR lower(title) LIKE '%polybag%' OR lower(title) LIKE '% tin]%' OR lower(title) LIKE '%metal box%')""")
         if categories:
             all_terms = tuple(term for values in CATEGORY_TERMS.values() for term in values)
             # BrickLink 하위 테마(Technic > Fire 등)는 theme에 'Fire'만 남으므로 Rebrickable 최상위 테마도 함께 비교합니다.
@@ -735,6 +746,8 @@ class CatalogHandler(SimpleHTTPRequestHandler):
                         included_override_categories = {selected}
                         if selected in ('icons', 'creator'):
                             included_override_categories.add('creator_expert')
+                        if selected == 'icons':
+                            included_override_categories.add('modular')
                         included_numbers = [number for number, value in BRICKLINK_CATEGORY_OVERRIDES.items() if value in included_override_categories]
                         override_placeholders = ','.join('?' for _ in included_numbers)
                         if included_numbers:
