@@ -7,7 +7,7 @@ const resultCount = document.querySelector('#resultCount');
 const categoryFilter = document.querySelector('#categoryFilter');
 const instructionsOnly = document.querySelector('#instructionsOnly');
 const excludeBags = document.querySelector('#excludeBags');
-const categoryNames = [['ninjago','닌자고'],['city','시티'],['technic','테크닉'],['friends','프렌즈'],['icons','아이콘 (크리에이터 익스퍼트)'],['ideas','아이디어'],['mindstorms','마인드스톰'],['castle','캐슬'],['classic','클래식'],['brickheadz','브릭헤즈'],['creator','크리에이터'],['modular','모듈러'],['disney','디즈니'],['starwars','스타워즈'],['bionicle','바이오니클'],['duplo','듀플로'],['superheroes','슈퍼히어로'],['speedchampions','스피드챔피언'],['minifigures','미니피겨'],['other','기타']].sort((a, b) => {
+const categoryNames = [['ninjago','닌자고'],['city','시티'],['technic','테크닉'],['friends','프렌즈'],['icons','아이콘 (크리에이터 익스퍼트)'],['ideas','아이디어'],['mindstorms','마인드스톰'],['castle','캐슬'],['classic','클래식'],['brickheadz','브릭헤즈'],['creator','크리에이터'],['modular','모듈러'],['disney','디즈니'],['starwars','스타워즈'],['bionicle','바이오니클'],['duplo','듀플로'],['superheroes','슈퍼히어로'],['speedchampions','스피드챔피언'],['minifigures','미니피겨'],['architecture','아키텍처'],['minecraft','마인크래프트'],['botanicals','식물'],['other','기타']].sort((a, b) => {
   if (a[0] === 'other') return 1;
   if (b[0] === 'other') return -1;
   return a[1].localeCompare(b[1], 'ko');

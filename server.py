@@ -265,6 +265,9 @@ CATEGORY_TERMS = {
     'superheroes': ('super hero', 'marvel', 'dc comics', 'batman', 'spider-man', 'avengers'),
     # Power Racers·Drome Racers 등 다른 레이싱 시리즈는 별개라 Speed Champions 테마만 묶습니다.
     'speedchampions': ('speed champions',),
+    # Architecture 테마와 그 하위의 Skylines 시리즈를 묶습니다.
+    'architecture': ('architecture',), 'minecraft': ('minecraft',),
+    'botanicals': ('botanical',),
     # 미니피겨 시리즈와 라이선스 미니피겨 시리즈(Marvel Series 등)를 묶습니다. 'Series 1' 같은 Mixels 테마는 제외합니다.
     'minifigures': ('minifig', 'marvel series', 'disney series', 'the lego movie series', 'the lego batman movie series', 'harry potter and fantastic beasts series', 'the simpsons series'),
 }
@@ -282,6 +285,11 @@ BRICKLINK_CATEGORY_OVERRIDES = {
     '10243-1': 'modular', '10246-1': 'modular', '10251-1': 'modular', '10255-1': 'modular',
     '10260-1': 'modular', '10264-1': 'modular', '10270-1': 'modular', '10278-1': 'modular',
     '10297-1': 'modular', '10312-1': 'modular', '10326-1': 'modular',
+}
+
+# 테마는 그대로 두고 카테고리에만 더하는 제품입니다. 다른 테마로 분류된 LEGO 꽃 장식 세트를 식물에 넣습니다.
+CATEGORY_EXTRA_NUMBERS = {
+    'botanicals': ('40461-1', '40647-1', '40747-1', '11507-1', '76784-1'),
 }
 
 BRICKLINK_DISPLAY_NAMES = {
@@ -735,10 +743,11 @@ class CatalogHandler(SimpleHTTPRequestHandler):
             category_clauses = []
             for selected in categories:
                 if selected == 'other':
-                    override_placeholders = ','.join('?' for _ in BRICKLINK_CATEGORY_OVERRIDES)
+                    excluded_numbers = list(BRICKLINK_CATEGORY_OVERRIDES) + [number for numbers in CATEGORY_EXTRA_NUMBERS.values() for number in numbers]
+                    override_placeholders = ','.join('?' for _ in excluded_numbers)
                     category_clauses.append('NOT (' + ' OR '.join(f'{theme_text} LIKE ?' for _ in all_terms) + f" OR number IN ({override_placeholders}))")
                     args.extend(f'%{term}%' for term in all_terms)
-                    args.extend(BRICKLINK_CATEGORY_OVERRIDES)
+                    args.extend(excluded_numbers)
                 else:
                     terms = CATEGORY_TERMS.get(selected, ())
                     if terms:
@@ -748,7 +757,7 @@ class CatalogHandler(SimpleHTTPRequestHandler):
                             included_override_categories.add('creator_expert')
                         if selected == 'icons':
                             included_override_categories.add('modular')
-                        included_numbers = [number for number, value in BRICKLINK_CATEGORY_OVERRIDES.items() if value in included_override_categories]
+                        included_numbers = [number for number, value in BRICKLINK_CATEGORY_OVERRIDES.items() if value in included_override_categories] + list(CATEGORY_EXTRA_NUMBERS.get(selected, ()))
                         override_placeholders = ','.join('?' for _ in included_numbers)
                         if included_numbers:
                             theme_clause += f" OR number IN ({override_placeholders})"
