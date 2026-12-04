@@ -99,6 +99,7 @@ input::placeholder{font-family:var(--font-sans)}
 .accessory-copy strong{font-size:12px;font-weight:700}
 .result-count,.end-of-list{font-size:13px}
 .empty-state{font-size:14px}
+.loading-state{width:min(560px,100%);margin:0 auto;padding:70px 32px!important}.loading-state p{margin:16px 0 0;color:#657087;font:14px var(--font-sans)}.progress-track{height:14px;padding:3px;overflow:hidden;border:2px solid var(--navy);border-radius:99px;background:#edf1f7;box-shadow:3px 3px 0 var(--navy)}.progress-bar{height:100%;width:38%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--yellow),var(--green));animation:loading-slide 1.25s ease-in-out infinite}@keyframes loading-slide{0%{transform:translateX(-130%)}50%{transform:translateX(165%)}100%{transform:translateX(280%)}}
 /* 로고 글자는 메뉴 줄의 작은 고정폭 글꼴 대신 제목과 같은 Jua로 키웁니다. */
 .brand>span:not(.brand-mark){font:26px/1 Jua,sans-serif;color:var(--navy);letter-spacing:-.02em;padding-top:3px}
 /* 토글 두 개를 오른쪽 끝에 함께 두고, 좁은 화면에서는 줄을 바꿔 쌓습니다. */

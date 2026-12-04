@@ -59,6 +59,13 @@
           </div>
           <p id="resultCount" class="result-count" aria-live="polite"></p>
 
+          <div id="loadingState" class="empty-state loading-state" hidden role="status" aria-live="polite">
+            <div class="progress-track" role="progressbar" aria-label="제품 목록을 불러오는 중">
+              <div class="progress-bar"></div>
+            </div>
+            <p id="loadingLabel">제품 목록을 준비하는 중...</p>
+          </div>
+
           <div id="catalogGrid" class="catalog-grid"></div>
           <div id="emptyState" class="empty-state" hidden>검색 결과가 없습니다. 다른 번호나 테마로 찾아보세요.</div>
           <button id="loadMore" class="load-more" hidden>제품 더 보기 <span>＋</span></button>

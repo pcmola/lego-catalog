@@ -4,7 +4,7 @@ LEGO 제품 번호, 이름, 테마, 자연어(한국어·영어) 검색을 지�
 
 ## 실행 화면
 
-**카탈로그 목록**: 카테고리·연대 필터, 발매년도·제품 번호·부품 수 정렬, 제품 더 보기를 사용할 수 있습니다.
+**카탈로그 목록**: 카테고리·연대 필터, 발매년도·제품 번호·부품 수 정렬, 조립설명서·포장 토글을 쓸 수 있습니다. 카드마다 조립설명서(LEGO 한국어)·BrickLink·Rebrickable 링크가 붙습니다. 아래 캡처들은 '폴리백·페이퍼백·메탈박스 제외'를 켠 화면입니다.
 
 ![카탈로그 목록](docs/screenshots/01-catalog.png)
 
@@ -16,7 +16,7 @@ LEGO 제품 번호, 이름, 테마, 자연어(한국어·영어) 검색을 지�
 
 ![포크레인 검색](docs/screenshots/03-search-excavator.png)
 
-**제품 상세**: 테마, 출시 연도, 부품 수와 BrickLink·Rebrickable 링크를 보여 줍니다.
+**제품 상세**: 테마, 출시 연도, 부품 수와 조립설명서·BrickLink·Rebrickable 링크를 보여 줍니다.
 
 ![제품 상세](docs/screenshots/04-detail.png)
 
@@ -60,8 +60,9 @@ lego-catalog/
 ├─ requirements.txt
 ├─ .env / .env.example  Azure OpenAI·Rebrickable·BrickLink 키 (.env는 저장소에 올리지 않음)
 ├─ web/                 화면 파일 (index.html, detail.html, app.js, detail.js, styles.css, favicon.svg)
-├─ scripts/             데이터 수집·갱신 스크립트 (collect_rebrickable.py, merge_rebrickable.py, download_images.py, validate_bricklink.py, check_instructions.py, collect_bricklink.py)
+├─ scripts/             데이터 수집·갱신 스크립트 (collect_rebrickable.py, merge_rebrickable.py, download_images.py, validate_bricklink.py, check_instructions.py, collect_bricklink.py), 화면 캡처 (capture_screenshots.py)
 ├─ data/                rebrickable.db, products.json, catalog.db, images/
+├─ docs/screenshots/    README 실행 화면 캡처 (python scripts/capture_screenshots.py로 다시 찍기, 서버 실행 중일 때)
 └─ logs/traces/         검색·요청 trace 로그 (JSONL)
 ```
 
@@ -147,7 +148,7 @@ flowchart LR
 
 ## 검색 동작
 
-검색은 **직접 관리하는 동의어 사전**, **LLM 검색어 확장(Query Expansion)**, **키워드 매칭**, **임베딩 의미 검색**을 합친 하이브리드 검색입니다. 대표적인 한국어·영어 표현은 `server.py`의 `SEARCH_SYNONYMS`에서 관리합니다.
+검색은 **LLM 검색어 확장(Query Expansion)**, **키워드 매칭**, **임베딩 의미 검색**을 합친 하이브리드 검색입니다. 직접 관리하는 동의어 사전은 없고, 한국어 검색어는 LLM이 영어 표현으로 풀어 줍니다.
 
 ```mermaid
 flowchart TD
@@ -185,7 +186,7 @@ flowchart TD
 ### 키워드 매칭
 
 - 제품명·테마·별칭은 **단어 단위**로 비교합니다. `train`이 `Trainer`, `Training`에는 걸리지 않고, 복수형 `trains`는 허용합니다.
-- `기차`, `열차`, `철도`, `기관차`와 `train`, `railway`, `locomotive` 등은 `server.py`의 동의어 사전으로 서로 확장합니다.
+- 한국어 검색어는 LLM 확장 결과로 찾습니다. 예: `기차` → `train`, `passenger train`, `cargo train`, `freight train`
 - 제품 번호는 부분 일치로 비교합니다. `10305`로 `10305-1`을 찾을 수 있습니다.
 - 영어·숫자 검색은 모든 단어를 포함해야 합니다(`fire truck` → 소방차만). 한국어 검색은 LLM 확장어끼리 서로 대체어라서 하나만 맞으면 됩니다.
 - `WALL•E`처럼 가운데 점(`•`)을 쓴 제품명은 하이픈으로 바꿔 비교하므로 `wall-e`로도 찾습니다.
@@ -207,6 +208,17 @@ LLM 확장 지시문은 `중장비`처럼 여러 종류를 묶는 말을 `mobile
 - `aliases`는 잡음이 많아 임베딩에 넣지 않습니다.
 - 한국어 원문을 그대로 임베딩하면 정확도가 낮아서, LLM이 옮긴 영어 표현을 임베딩합니다.
 - 제품 번호가 들어간 검색은 정확한 결과를 원하는 경우이므로 의미 검색으로 넓히지 않습니다.
+
+### 알려진 한계: 엉뚱한 제품이 섞일 때
+
+LLM 확장과 의미 검색은 관련 제품을 놓치지 않는 대신, 관계없는 제품도 함께 가져올 수 있습니다. 그래서 결과 개수 옆에 "AI 검색 결과는 정확하지 않을 수 있습니다."를 표시합니다.
+
+예: `복엽기`(2026년 11월 확인)
+
+- LLM이 `biplane` 외에 `sopwith camel`, `daredevil stunt plane`, `bi-wing baron`, `adventurers`까지 확장했고, 의미 검색이 58개를 더해 결과가 77개가 됐습니다. Adventurers 테마의 자동차·뗏목처럼 복엽기가 아닌 제품이 섞였습니다.
+- `복엽기 → biplane`만 검색하도록 제한해 봤지만 원래 나오던 복엽기 제품까지 빠져서 되돌렸습니다.
+- 후보 제품 이미지를 채팅 모델로 판별해 걸러 내는 방법도 넣어 봤지만, 판별이 정확하지 않아 뺐습니다.
+- 지금은 검색 방식은 그대로 두고 안내 문구만 표시합니다. 특정 검색어의 결과가 계속 이상하면 해당 검색어의 확장 캐시를 지우고(아래 [검색 캐시](#검색-캐시)) 다시 검색하거나, 찾아야 할 제품의 `aliases`에 검색어를 직접 넣습니다.
 
 ### 검색 캐시
 
@@ -294,7 +306,7 @@ flowchart LR
 
 `.env`에 `REBRICKABLE_API_KEY`를 넣은 뒤 아래 순서로 실행합니다.
 
-**1. Rebrickable 수집**: API v3로 테마와 세트 전체(약 26페이지)를 받고, 묶음 구성 CSV를 내려받아 `data/rebrickable.db`를 만듭니다. Rebrickable 요청 한도에 맞춰 초당 1회 정도로 호출하고, 429 응답을 받으면 기다렸다가 다시 시도합니다. 수집이 끝나야 기존 DB를 교체하므로 중간에 실패해도 이전 데이터가 남습니다.
+**1. Rebrickable 수집**: API v3로 테마와 세트 전체(약 26페이지)를 받고, 묶음 구성 CSV를 내려받아 `data/rebrickable.db`를 만듭니다. Rebrickable 요청 한도에 맞춰 초당 1회 정도로 호출하고, 429 응답을 받으면 기다렸다가 다시 시도합니다. 수집이 끝나야 기존 DB를 교체하므로 중간에 실패해도 이전 데이터가 남습니다. API가 페이지 경계에서 같은 세트를 두 번 돌려주는 경우가 있어, 세트 번호가 겹치면 마지막에 받은 값 하나만 남깁니다.
 
 ```powershell
 python scripts/collect_rebrickable.py
@@ -373,6 +385,8 @@ BrickLink API 키는 판매자(Seller)로 등록한 계정만 받을 수 있습�
 - 폴리백·페이퍼백·메탈박스 제외: 포장 정보가 없어 번호로 구분. 30xxx(LEGO 폴리백), 6자리(잡지 부록, 910xxx BrickLink Designer Program과 0으로 시작하는 번호는 제외), L0·2D로 시작하는 번호(잡지 부록·메탈박스), 이름에 `polybag`·`Tin]`·`metal box`가 들어간 제품
 - 조립설명서 있는 제품만: 켜면 조립설명서 링크가 있는 제품만 표시. LEGO.com이 옛 제품 설명서를 거의 제공하지 않아 1990년 이전 제품은 모두 빠짐
 - 처음 목록은 40개, 더 보기는 20개씩
+- 검색·필터를 바꾸는 동안 진행 막대(프로그레스 바) 표시
+- 결과 개수 옆에 "AI 검색 결과는 정확하지 않을 수 있습니다." 안내 (이유는 [알려진 한계](#알려진-한계-엉뚱한-제품이-섞일-때))
 - 묶음 상품 표시: 카드와 상세 화면에 "세트 N개 묶음"
 - BrickLink 링크가 확인된 제품만 표시
 - 카드와 상세 화면에 조립설명서(LEGO 한국어), BrickLink, Rebrickable 링크
@@ -392,6 +406,7 @@ BrickLink API 키는 판매자(Seller)로 등록한 계정만 받을 수 있습�
 | `scripts/validate_bricklink.py` | BrickLink 제품 페이지 검증, `visible_yn` 갱신 |
 | `scripts/check_instructions.py` | LEGO 조립설명서 존재 확인, `instructions_yn` 갱신 |
 | `scripts/collect_bricklink.py` | BrickLink API(OAuth 1.0)로 비어 있는 부품 수 채우기 |
+| `scripts/capture_screenshots.py` | 실행 중인 서버 화면을 Playwright로 캡처해 `docs/screenshots/` 갱신 (따로 `pip install playwright`, `playwright install chromium` 필요) |
 
 ## 문제 해결
 
@@ -406,6 +421,14 @@ BrickLink API 키는 판매자(Seller)로 등록한 계정만 받을 수 있습�
 ```powershell
 python server.py
 ```
+
+### 한국어 검색 결과가 0개일 때
+
+영어(`car`)로는 나오는데 한국어(`자동차`)로는 0개라면 Azure OpenAI 호출이 실패한 경우가 대부분입니다. 제품 데이터가 영어라서 한국어 검색은 LLM 확장에 기대기 때문입니다.
+
+- `.env`의 `OPENAI_MODEL`(채팅 모델 배포 이름)이 비어 있지 않은지 확인합니다.
+- `OPENAI_API_VERSION`이 너무 오래되면(예: `2024-02-01`) 채팅·임베딩 호출이 모두 404를 받습니다. `.env.example`의 값이나 그보다 최신 버전으로 바꾸고 서버를 다시 시작합니다.
+- 실패한 호출은 화면에 오류로 보이지 않고 결과만 0개가 되므로, `logs/traces/`의 trace 로그에서 확장어(`terms`)가 검색어 하나뿐인지 확인합니다.
 
 ### 의미 검색이 동작하지 않을 때
 

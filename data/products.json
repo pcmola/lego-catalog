@@ -9473,7 +9473,7 @@
     "aliases": "",
     "image": "/images/14KARATGOLD2X4-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=14KARATGOLD2X4-1",
     "visible_yn": 0
   },
@@ -9963,7 +9963,7 @@
     "aliases": "",
     "image": "/images/S2-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=S2-1",
     "visible_yn": 0
   },
@@ -24161,6 +24161,20 @@
     "api_source": "rebrickable",
     "image_source": "rebrickable",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=1983-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "199384-1",
+    "title": "Lion Knight polybag",
+    "theme": "Lion Knights",
+    "year": 1984,
+    "era": "80s",
+    "pieces": "6 pcs",
+    "aliases": "",
+    "image": "/images/placeholder.svg",
+    "api_source": "rebrickable",
+    "image_source": "none",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=199384-1",
     "visible_yn": 0
   },
   {
@@ -81097,7 +81111,7 @@
     "aliases": "",
     "image": "/images/GOLDBIONICLEMASK-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GOLDBIONICLEMASK-1",
     "visible_yn": 0
   },
@@ -81545,7 +81559,7 @@
     "aliases": "",
     "image": "/images/KTR02-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=KTR02-1",
     "visible_yn": 0
   },
@@ -112359,7 +112373,7 @@
     "aliases": "",
     "image": "/images/TRADINGCARD-4.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=TRADINGCARD-4",
     "visible_yn": 0
   },
@@ -142095,7 +142109,7 @@
     "aliases": "",
     "image": "/images/LG10003-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LG10003-1",
     "visible_yn": 0
   },
@@ -142109,7 +142123,7 @@
     "aliases": "",
     "image": "/images/LG10007-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LG10007-1",
     "visible_yn": 0
   },
@@ -151223,7 +151237,7 @@
     "aliases": "",
     "image": "/images/KS10I0105-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=KS10I0105-1",
     "visible_yn": 0
   },
@@ -161457,7 +161471,7 @@
     "aliases": "",
     "image": "/images/LG20150-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LG20150-1",
     "visible_yn": 0
   },
@@ -161471,7 +161485,7 @@
     "aliases": "",
     "image": "/images/LG20160-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LG20160-1",
     "visible_yn": 0
   },
@@ -161485,7 +161499,7 @@
     "aliases": "",
     "image": "/images/LG20170-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LG20170-1",
     "visible_yn": 0
   },
@@ -162059,7 +162073,7 @@
     "aliases": "",
     "image": "/images/USBFLASHDRIVE-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=USBFLASHDRIVE-1",
     "visible_yn": 0
   },
@@ -186718,6 +186732,20 @@
     "visible_yn": 0
   },
   {
+    "number": "ELF-1",
+    "title": "Mirkwood Elf - Desolation of Smaug Promotional",
+    "theme": "The Hobbit",
+    "year": 2013,
+    "era": "2010s",
+    "pieces": "6 pcs",
+    "aliases": "",
+    "image": "/images/ELF-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "brickset",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=ELF-1",
+    "visible_yn": 0
+  },
+  {
     "number": "EV3MEG-1",
     "title": "EV3 MEG Mini",
     "theme": "EV3",
@@ -186867,7 +186895,7 @@
     "aliases": "",
     "image": "/images/LE152-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LE152-1",
     "visible_yn": 0
   },
@@ -187049,7 +187077,7 @@
     "aliases": "",
     "image": "/images/LGLTOB15-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LGLTOB15-1",
     "visible_yn": 0
   },
@@ -187203,7 +187231,7 @@
     "aliases": "",
     "image": "/images/LGO6466-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LGO6466-1",
     "visible_yn": 0
   },
@@ -187385,7 +187413,7 @@
     "aliases": "",
     "image": "/images/LGO6641-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LGO6641-1",
     "visible_yn": 0
   },
@@ -203457,7 +203485,7 @@
     "aliases": "",
     "image": "/images/LGLCL1WHITE-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LGLCL1WHITE-1",
     "visible_yn": 0
   },
@@ -204045,7 +204073,7 @@
     "aliases": "",
     "image": "/images/TROPHY-2.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=TROPHY-2",
     "visible_yn": 0
   },
@@ -218689,7 +218717,7 @@
     "aliases": "",
     "image": "/images/LGLKE77Z-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LGLKE77Z-1",
     "visible_yn": 0
   },
@@ -219123,7 +219151,7 @@
     "aliases": "",
     "image": "/images/NINJATRU-3.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=NINJATRU-3",
     "visible_yn": 0
   },
@@ -233669,7 +233697,7 @@
     "aliases": "",
     "image": "/images/LGLNI7-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LGLNI7-1",
     "visible_yn": 0
   },
@@ -250119,7 +250147,7 @@
     "aliases": "",
     "image": "/images/NKTCG-2.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=NKTCG-2",
     "visible_yn": 0
   },
@@ -264959,7 +264987,7 @@
     "aliases": "",
     "image": "/images/LGLKE123-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LGLKE123-1",
     "visible_yn": 0
   },
@@ -264973,7 +265001,7 @@
     "aliases": "",
     "image": "/images/LGLKE125H-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LGLKE125H-1",
     "visible_yn": 0
   },
@@ -265001,7 +265029,7 @@
     "aliases": "",
     "image": "/images/LGLKE130H-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LGLKE130H-1",
     "visible_yn": 0
   },
@@ -265015,7 +265043,7 @@
     "aliases": "",
     "image": "/images/LGLKE132-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LGLKE132-1",
     "visible_yn": 0
   },
@@ -266473,6 +266501,20 @@
     "api_source": "rebrickable",
     "image_source": "rebrickable",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=121904-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "1276802156-8",
+    "title": "Batman Watch",
+    "theme": "Clocks and Watches",
+    "year": 2019,
+    "era": "2010s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/1276802156-8.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=1276802156-8",
     "visible_yn": 0
   },
   {
@@ -280079,7 +280121,7 @@
     "aliases": "",
     "image": "/images/A3630W-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=A3630W-1",
     "visible_yn": 0
   },
@@ -280177,7 +280219,7 @@
     "aliases": "",
     "image": "/images/BUNNY-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=BUNNY-1",
     "visible_yn": 0
   },
@@ -281003,7 +281045,7 @@
     "aliases": "",
     "image": "/images/McDTLM2-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=McDTLM2-1",
     "visible_yn": 0
   },
@@ -281045,7 +281087,7 @@
     "aliases": "",
     "image": "/images/McDTLM2-12.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=McDTLM2-12",
     "visible_yn": 0
   },
@@ -281115,7 +281157,7 @@
     "aliases": "",
     "image": "/images/McDTLM2-4.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=McDTLM2-4",
     "visible_yn": 0
   },
@@ -281129,7 +281171,7 @@
     "aliases": "",
     "image": "/images/McDTLM2-5.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=McDTLM2-5",
     "visible_yn": 0
   },
@@ -281143,7 +281185,7 @@
     "aliases": "",
     "image": "/images/McDTLM2-6.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=McDTLM2-6",
     "visible_yn": 0
   },
@@ -281171,7 +281213,7 @@
     "aliases": "",
     "image": "/images/McDTLM2-8.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=McDTLM2-8",
     "visible_yn": 0
   },
@@ -281185,7 +281227,7 @@
     "aliases": "",
     "image": "/images/McDTLM2-9.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=McDTLM2-9",
     "visible_yn": 0
   },
@@ -281213,7 +281255,7 @@
     "aliases": "",
     "image": "/images/PCGAME-5.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=PCGAME-5",
     "visible_yn": 0
   },
@@ -281353,7 +281395,7 @@
     "aliases": "",
     "image": "/images/R2D2-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=R2D2-1",
     "visible_yn": 0
   },
@@ -297495,7 +297537,7 @@
     "aliases": "",
     "image": "/images/UMBRELLA-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=UMBRELLA-1",
     "visible_yn": 0
   },
@@ -308056,6 +308098,20 @@
     "visible_yn": 0
   },
   {
+    "number": "6382642-1",
+    "title": "I [Heart] LEGO Store 5th Avenue Tile",
+    "theme": "LEGO Brand Store",
+    "year": 2021,
+    "era": "2020s",
+    "pieces": "1 pcs",
+    "aliases": "",
+    "image": "/images/placeholder.svg",
+    "api_source": "rebrickable",
+    "image_source": "none",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=6382642-1",
+    "visible_yn": 0
+  },
+  {
     "number": "6384212-1",
     "title": "Stuttgart Brand Store Opening Associate Figure",
     "theme": "LEGO Brand Store",
@@ -314421,7 +314477,7 @@
     "aliases": "",
     "image": "/images/FX2867-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=FX2867-1",
     "visible_yn": 0
   },
@@ -314463,7 +314519,7 @@
     "aliases": "",
     "image": "/images/FX2874-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=FX2874-1",
     "visible_yn": 0
   },
@@ -314785,7 +314841,7 @@
     "aliases": "",
     "image": "/images/FZ0401-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=FZ0401-1",
     "visible_yn": 0
   },
@@ -314841,7 +314897,7 @@
     "aliases": "",
     "image": "/images/FZ3983-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=FZ3983-1",
     "visible_yn": 0
   },
@@ -314855,7 +314911,7 @@
     "aliases": "",
     "image": "/images/FZ5439-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=FZ5439-1",
     "visible_yn": 0
   },
@@ -315051,7 +315107,7 @@
     "aliases": "",
     "image": "/images/GU3739-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GU3739-1",
     "visible_yn": 0
   },
@@ -315079,7 +315135,7 @@
     "aliases": "",
     "image": "/images/GUANGZHOU-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GUANGZHOU-1",
     "visible_yn": 0
   },
@@ -315261,7 +315317,7 @@
     "aliases": "",
     "image": "/images/GY2611-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GY2611-1",
     "visible_yn": 0
   },
@@ -315667,7 +315723,7 @@
     "aliases": "",
     "image": "/images/H67952-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=H67952-1",
     "visible_yn": 0
   },
@@ -315681,7 +315737,7 @@
     "aliases": "",
     "image": "/images/H67953-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=H67953-1",
     "visible_yn": 0
   },
@@ -315695,7 +315751,7 @@
     "aliases": "",
     "image": "/images/H67954-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=H67954-1",
     "visible_yn": 0
   },
@@ -333195,7 +333251,7 @@
     "aliases": "",
     "image": "/images/CHENGDU-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=CHENGDU-1",
     "visible_yn": 0
   },
@@ -333615,7 +333671,7 @@
     "aliases": "",
     "image": "/images/FZ5438-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=FZ5438-1",
     "visible_yn": 0
   },
@@ -333881,7 +333937,7 @@
     "aliases": "",
     "image": "/images/GV8969-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GV8969-1",
     "visible_yn": 0
   },
@@ -333965,7 +334021,7 @@
     "aliases": "",
     "image": "/images/GW1874-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GW1874-1",
     "visible_yn": 0
   },
@@ -334147,7 +334203,7 @@
     "aliases": "",
     "image": "/images/GW3973-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GW3973-1",
     "visible_yn": 0
   },
@@ -334567,7 +334623,7 @@
     "aliases": "",
     "image": "/images/GX3384-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GX3384-1",
     "visible_yn": 0
   },
@@ -334595,7 +334651,7 @@
     "aliases": "",
     "image": "/images/GX7203-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GX7203-1",
     "visible_yn": 0
   },
@@ -334665,7 +334721,7 @@
     "aliases": "",
     "image": "/images/GZ2410-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GZ2410-1",
     "visible_yn": 0
   },
@@ -334875,7 +334931,7 @@
     "aliases": "",
     "image": "/images/HD9927-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=HD9927-1",
     "visible_yn": 0
   },
@@ -335001,7 +335057,7 @@
     "aliases": "",
     "image": "/images/HP2115-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=HP2115-1",
     "visible_yn": 0
   },
@@ -335183,7 +335239,7 @@
     "aliases": "",
     "image": "/images/LGLKE182H-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LGLKE182H-1",
     "visible_yn": 0
   },
@@ -335239,7 +335295,7 @@
     "aliases": "",
     "image": "/images/LGLKE189H-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=LGLKE189H-1",
     "visible_yn": 0
   },
@@ -335533,7 +335589,7 @@
     "aliases": "",
     "image": "/images/PRINT-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=PRINT-1",
     "visible_yn": 0
   },
@@ -351540,6 +351596,20 @@
     "visible_yn": 0
   },
   {
+    "number": "COOLSPRINGS-1",
+    "title": "I [Heart] LEGO Store Coolsprings Galleria Tile",
+    "theme": "LEGO Brand Store",
+    "year": 2023,
+    "era": "2020s",
+    "pieces": "1 pcs",
+    "aliases": "",
+    "image": "/images/placeholder.svg",
+    "api_source": "rebrickable",
+    "image_source": "none",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=COOLSPRINGS-1",
+    "visible_yn": 0
+  },
+  {
     "number": "CORONATION-1",
     "title": "Coronation Crown",
     "theme": "LEGO Brand Store",
@@ -352417,7 +352487,7 @@
     "aliases": "",
     "image": "/images/GV8972-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GV8972-1",
     "visible_yn": 0
   },
@@ -352501,7 +352571,7 @@
     "aliases": "",
     "image": "/images/GW9352-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GW9352-1",
     "visible_yn": 0
   },
@@ -352557,7 +352627,7 @@
     "aliases": "",
     "image": "/images/GX3383-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GX3383-1",
     "visible_yn": 0
   },
@@ -352571,7 +352641,7 @@
     "aliases": "",
     "image": "/images/GY3324-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GY3324-1",
     "visible_yn": 0
   },
@@ -354433,7 +354503,7 @@
     "aliases": "",
     "image": "/images/IE4976-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=IE4976-1",
     "visible_yn": 0
   },
@@ -355329,7 +355399,7 @@
     "aliases": "",
     "image": "/images/MDT20-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=MDT20-1",
     "visible_yn": 0
   },
@@ -355567,7 +355637,7 @@
     "aliases": "",
     "image": "/images/Y18-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=Y18-1",
     "visible_yn": 0
   },
@@ -358451,7 +358521,7 @@
     "aliases": "",
     "image": "/images/353960LL-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=353960LL-1",
     "visible_yn": 0
   },
@@ -372204,6 +372274,20 @@
     "visible_yn": 0
   },
   {
+    "number": "BARRA-1",
+    "title": "I [Heart] LEGO Store Barra Shopping Tile",
+    "theme": "LEGO Brand Store",
+    "year": 2024,
+    "era": "2020s",
+    "pieces": "1 pcs",
+    "aliases": "",
+    "image": "/images/placeholder.svg",
+    "api_source": "rebrickable",
+    "image_source": "none",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=BARRA-1",
+    "visible_yn": 0
+  },
+  {
     "number": "BP0462700-1",
     "title": "Neon Bricks Hearts Backpack",
     "theme": "Bags, Totes, & Luggage",
@@ -372227,7 +372311,7 @@
     "aliases": "",
     "image": "/images/BRANDENBURGTOR-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=BRANDENBURGTOR-1",
     "visible_yn": 0
   },
@@ -372311,7 +372395,7 @@
     "aliases": "",
     "image": "/images/EG00022-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=EG00022-1",
     "visible_yn": 0
   },
@@ -372325,7 +372409,7 @@
     "aliases": "",
     "image": "/images/EG00023-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=EG00023-1",
     "visible_yn": 0
   },
@@ -372997,7 +373081,7 @@
     "aliases": "",
     "image": "/images/FRAME-3.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=FRAME-3",
     "visible_yn": 0
   },
@@ -373025,7 +373109,7 @@
     "aliases": "",
     "image": "/images/GWP-3.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GWP-3",
     "visible_yn": 0
   },
@@ -392583,7 +392667,7 @@
     "aliases": "",
     "image": "/images/ECOBOOSTER-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=ECOBOOSTER-1",
     "visible_yn": 0
   },
@@ -392863,7 +392947,7 @@
     "aliases": "",
     "image": "/images/EG00170-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=EG00170-1",
     "visible_yn": 0
   },
@@ -392877,7 +392961,7 @@
     "aliases": "",
     "image": "/images/EG00171-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=EG00171-1",
     "visible_yn": 0
   },
@@ -393101,7 +393185,7 @@
     "aliases": "",
     "image": "/images/GUARDIANDRAGON-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=GUARDIANDRAGON-1",
     "visible_yn": 0
   },
@@ -395668,6 +395752,20 @@
     "visible_yn": 0
   },
   {
+    "number": "115300-1",
+    "title": "Gold 2 x 4 Plate Key Chain",
+    "theme": "Key Chain",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/placeholder.svg",
+    "api_source": "rebrickable",
+    "image_source": "none",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=115300-1",
+    "visible_yn": 0
+  },
+  {
     "number": "115512-1",
     "title": "Chewbacca Collectable Coin",
     "theme": "Gear",
@@ -397289,6 +397387,20 @@
     "api_source": "rebrickable",
     "image_source": "rebrickable",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=21373-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "21375-1",
+    "title": "Godzilla",
+    "theme": "LEGO Ideas and CUUSOO",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/21375-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=21375-1",
     "visible_yn": 0
   },
   {
@@ -398986,6 +399098,20 @@
     "visible_yn": 0
   },
   {
+    "number": "40888-1",
+    "title": "Godzilla Logo & Footprint",
+    "theme": "LEGO Ideas and CUUSOO",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/40888-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=40888-1",
+    "visible_yn": 0
+  },
+  {
     "number": "40889-1",
     "title": "Build, Paint and Play!",
     "theme": "LEGO Ideas and CUUSOO",
@@ -399571,6 +399697,20 @@
     "api_source": "rebrickable",
     "image_source": "rebrickable",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=40975-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "40976-1",
+    "title": "Prosperity Lion",
+    "theme": "Chinese Traditional Festivals",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/40976-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=40976-1",
     "visible_yn": 0
   },
   {
@@ -401473,7 +401613,7 @@
     "aliases": "",
     "image": "/images/5010005-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=5010005-1",
     "visible_yn": 0
   },
@@ -402388,6 +402528,34 @@
     "visible_yn": 0
   },
   {
+    "number": "5010365-1",
+    "title": "2027 Wall Calendar",
+    "theme": "Stationery and Office Supplies",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/5010365-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=5010365-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "5010366-1",
+    "title": "2027 Minifigure a Day Calendar",
+    "theme": "Stationery and Office Supplies",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/5010366-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=5010366-1",
+    "visible_yn": 0
+  },
+  {
     "number": "5010388-1",
     "title": "Play Box",
     "theme": "Other",
@@ -403242,6 +403410,20 @@
     "visible_yn": 0
   },
   {
+    "number": "5010668-1",
+    "title": "London Retro Tote Bag",
+    "theme": "Bags, Totes, & Luggage",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/placeholder.svg",
+    "api_source": "rebrickable",
+    "image_source": "none",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=5010668-1",
+    "visible_yn": 0
+  },
+  {
     "number": "5010670-1",
     "title": "London Bag Charm - Heart",
     "theme": "Key Chain",
@@ -403673,6 +403855,48 @@
     "api_source": "rebrickable",
     "image_source": "rebrickable",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=5010897-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "5010912-1",
+    "title": "R2-D2 Holiday Sweater Key Light",
+    "theme": "Key Chain",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/5010912-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=5010912-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "5010916-1",
+    "title": "Cuddle Team Leader Bag Tag",
+    "theme": "Bag and Luggage Tags",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/5010916-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=5010916-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "5010920-1",
+    "title": "AirTag Holder 1 x 1 Round (All Colors)",
+    "theme": "Bag and Luggage Tags",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/5010920-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=5010920-1",
     "visible_yn": 0
   },
   {
@@ -406840,6 +407064,20 @@
     "visible_yn": 0
   },
   {
+    "number": "6575864-1",
+    "title": "Stitch M&T",
+    "theme": "Promotional",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "27 pcs",
+    "aliases": "",
+    "image": "/images/6575864-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=6575864-1",
+    "visible_yn": 0
+  },
+  {
     "number": "6581056-1",
     "title": "Series 28 - Sealed Box",
     "theme": "Series 28 Minifigures",
@@ -407876,6 +408114,20 @@
     "visible_yn": 0
   },
   {
+    "number": "6651644-1",
+    "title": "Winnie The Pooh 100 Years",
+    "theme": "Winnie the Pooh",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "8 pcs",
+    "aliases": "",
+    "image": "/images/6651644-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=6651644-1",
+    "visible_yn": 0
+  },
+  {
     "number": "6652991-1",
     "title": "Rock Guitar",
     "theme": "Promotional",
@@ -408072,6 +408324,20 @@
     "visible_yn": 0
   },
   {
+    "number": "6670923-1",
+    "title": "I [Heart] LEGO Store Town Center Crossing Tile",
+    "theme": "LEGO Brand Store",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "1 pcs",
+    "aliases": "",
+    "image": "/images/placeholder.svg",
+    "api_source": "rebrickable",
+    "image_source": "none",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=6670923-1",
+    "visible_yn": 0
+  },
+  {
     "number": "6670924-1",
     "title": "I [Heart] LEGO Store Markville Shopping Centre Tile",
     "theme": "LEGO Brand Store",
@@ -408097,6 +408363,20 @@
     "api_source": "rebrickable",
     "image_source": "none",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=6670926-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "6670939-1",
+    "title": "Macy's Parade 100 Santa Soars",
+    "theme": "Christmas",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "145 pcs",
+    "aliases": "",
+    "image": "/images/6670939-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=6670939-1",
     "visible_yn": 0
   },
   {
@@ -408128,6 +408408,34 @@
     "visible_yn": 0
   },
   {
+    "number": "6675835-1",
+    "title": "I [Heart] LEGO Store Norwich Tile",
+    "theme": "LEGO Brand Store",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "1 pcs",
+    "aliases": "",
+    "image": "/images/6675835-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=6675835-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "6675836-1",
+    "title": "I [Heart] LEGO Store Lakeside Tile",
+    "theme": "LEGO Brand Store",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "1 pcs",
+    "aliases": "",
+    "image": "/images/6675836-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=6675836-1",
+    "visible_yn": 0
+  },
+  {
     "number": "6675837-1",
     "title": "Witch's Flight",
     "theme": "Promotional",
@@ -408142,6 +408450,20 @@
     "visible_yn": 0
   },
   {
+    "number": "6678772-1",
+    "title": "Letter to Santa",
+    "theme": "Seasonal",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/6678772-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=6678772-1",
+    "visible_yn": 0
+  },
+  {
     "number": "6679712-1",
     "title": "Licencja Na Zabawę",
     "theme": "Gear",
@@ -408153,6 +408475,20 @@
     "api_source": "rebrickable",
     "image_source": "rebrickable",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=6679712-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "6680477-1",
+    "title": "Soap Box Racer",
+    "theme": "Promotional",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "38 pcs",
+    "aliases": "",
+    "image": "/images/6680477-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=6680477-1",
     "visible_yn": 0
   },
   {
@@ -408249,7 +408585,7 @@
     "aliases": "",
     "image": "/images/66818-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=66818-1",
     "visible_yn": 0
   },
@@ -408363,6 +408699,20 @@
     "api_source": "rebrickable",
     "image_source": "rebrickable",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=6686868-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "6687605-1",
+    "title": "Praha Tram",
+    "theme": "Promotional",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "50 pcs",
+    "aliases": "",
+    "image": "/images/6687605-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=6687605-1",
     "visible_yn": 0
   },
   {
@@ -411376,6 +411726,34 @@
     "visible_yn": 0
   },
   {
+    "number": "80122-1",
+    "title": "Auspicious Pixiu Under Fortune Tree",
+    "theme": "Chinese Traditional Festivals",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/80122-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=80122-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "80123-1",
+    "title": "Spring Festival Voyage",
+    "theme": "Chinese Traditional Festivals",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/80123-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=80123-1",
+    "visible_yn": 0
+  },
+  {
     "number": "81301-1",
     "title": "Ninjago: Dragons Rising Bottle (420ml)",
     "theme": "Houseware",
@@ -413275,7 +413653,7 @@
     "aliases": "",
     "image": "/images/9788828795346-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=9788828795346-1",
     "visible_yn": 0
   },
@@ -414246,6 +414624,20 @@
     "visible_yn": 0
   },
   {
+    "number": "L0002209-1",
+    "title": "Loyalist",
+    "theme": "Ninjago",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "7 pcs",
+    "aliases": "",
+    "image": "/images/L0002209-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=L0002209-1",
+    "visible_yn": 0
+  },
+  {
     "number": "L0002212-1",
     "title": "Zane-Mech",
     "theme": "Ninjago",
@@ -414428,6 +414820,20 @@
     "visible_yn": 0
   },
   {
+    "number": "L0002228-1",
+    "title": "Aeroplane",
+    "theme": "Airport",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "30 pcs",
+    "aliases": "",
+    "image": "/images/L0002228-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=L0002228-1",
+    "visible_yn": 0
+  },
+  {
     "number": "L0002232-1",
     "title": "Night Trooper",
     "theme": "Star Wars",
@@ -414565,6 +414971,20 @@
     "api_source": "rebrickable",
     "image_source": "rebrickable",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=L0002241-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "L0002242-1",
+    "title": "Crab Droid",
+    "theme": "Star Wars",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "54 pcs",
+    "aliases": "",
+    "image": "/images/L0002242-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=L0002242-1",
     "visible_yn": 0
   },
   {
@@ -414722,6 +415142,34 @@
     "visible_yn": 0
   },
   {
+    "number": "L0002255-1",
+    "title": "Famous Steve + Sneaky Creeper + Curious Pig",
+    "theme": "Minecraft",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "—",
+    "aliases": "",
+    "image": "/images/L0002255-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=L0002255-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "L0002256-1",
+    "title": "Hero with Chest and Endermite",
+    "theme": "Minecraft",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "14 pcs",
+    "aliases": "",
+    "image": "/images/L0002256-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=L0002256-1",
+    "visible_yn": 0
+  },
+  {
     "number": "L0002260-1",
     "title": "Magma Cube",
     "theme": "Minecraft",
@@ -414747,6 +415195,20 @@
     "api_source": "rebrickable",
     "image_source": "rebrickable",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=L0002261-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "L0002262-1",
+    "title": "Raptor in Enclosure",
+    "theme": "Jurassic World",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "16 pcs",
+    "aliases": "",
+    "image": "/images/L0002262-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=L0002262-1",
     "visible_yn": 0
   },
   {
@@ -414904,6 +415366,20 @@
     "visible_yn": 0
   },
   {
+    "number": "L0002280-1",
+    "title": "Doctor Strange",
+    "theme": "The Infinity Saga",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "8 pcs",
+    "aliases": "",
+    "image": "/images/L0002280-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=L0002280-1",
+    "visible_yn": 0
+  },
+  {
     "number": "L0002282-1",
     "title": "Venom with Mech",
     "theme": "Spider-Man",
@@ -415055,6 +415531,20 @@
     "api_source": "rebrickable",
     "image_source": "rebrickable",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=L0002294-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "L0002295-1",
+    "title": "Tractor",
+    "theme": "Technic",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "61 pcs",
+    "aliases": "",
+    "image": "/images/L0002295-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=L0002295-1",
     "visible_yn": 0
   },
   {
@@ -415781,7 +416271,7 @@
     "aliases": "",
     "image": "/images/TRADINGCARD-18.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=TRADINGCARD-18",
     "visible_yn": 0
   },
@@ -415795,7 +416285,7 @@
     "aliases": "",
     "image": "/images/TROLLEY-1.jpg",
     "api_source": "rebrickable",
-    "image_source": "rebrickable",
+    "image_source": "lowres_kept",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=TROLLEY-1",
     "visible_yn": 0
   },
@@ -415811,6 +416301,20 @@
     "api_source": "rebrickable",
     "image_source": "none",
     "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=TSHIRT-1",
+    "visible_yn": 0
+  },
+  {
+    "number": "UGLYSWEATER-1",
+    "title": "Ugly Sweater",
+    "theme": "Promotional",
+    "year": 2026,
+    "era": "2020s",
+    "pieces": "70 pcs",
+    "aliases": "",
+    "image": "/images/UGLYSWEATER-1.jpg",
+    "api_source": "rebrickable",
+    "image_source": "rebrickable",
+    "bricklink_url": "https://www.bricklink.com/v2/catalog/catalogitem.page?S=UGLYSWEATER-1",
     "visible_yn": 0
   },
   {

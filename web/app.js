@@ -4,6 +4,8 @@ const empty = document.querySelector('#emptyState');
 const loadMore = document.querySelector('#loadMore');
 const endOfList = document.querySelector('#endOfList');
 const resultCount = document.querySelector('#resultCount');
+const loadingState = document.querySelector('#loadingState');
+const loadingLabel = document.querySelector('#loadingLabel');
 const categoryFilter = document.querySelector('#categoryFilter');
 const instructionsOnly = document.querySelector('#instructionsOnly');
 const excludeBags = document.querySelector('#excludeBags');
@@ -54,7 +56,13 @@ if (classicEraButton) classicEraButton.textContent = '~70s';
 
 function updateResultCount() {
   const visible = grid.querySelectorAll('.set-card:not([hidden])').length;
-  resultCount.textContent = `현재 표시 ${visible.toLocaleString()}개 / 전체 ${total.toLocaleString()}개`;
+  resultCount.textContent = `현재 표시 ${visible.toLocaleString()}개 / 전체 ${total.toLocaleString()}개 · AI 검색 결과는 정확하지 않을 수 있습니다.`;
+}
+
+function setLoading(loading, message = '제품 목록을 준비하는 중...') {
+  loadingState.hidden = !loading;
+  loadingLabel.textContent = message;
+  loadingState.setAttribute('aria-busy', loading ? 'true' : 'false');
 }
 
 function saveCatalogState() {
@@ -221,7 +229,8 @@ async function loadProducts(reset = false, batchLimit = reset ? FIRST_PAGE_SIZE 
     firstPageFillInProgress = false;
     grid.innerHTML = '';
     resultCount.textContent = '검색 조건을 적용하는 중...';
-    empty.textContent = '제품 목록을 준비하는 중...';
+    setLoading(true);
+    empty.hidden = true;
     empty.hidden = false;
     loadMore.hidden = true;
     endOfList.hidden = true;
@@ -266,7 +275,7 @@ async function loadProducts(reset = false, batchLimit = reset ? FIRST_PAGE_SIZE 
     bindCards();
     offset += data.items.length;
     updateResultCount();
-    empty.textContent = '검색 결과가 없습니다. 다른 번호나 테마로 찾아보세요.';
+    setLoading(false);
     empty.hidden = total > 0;
     loadMore.hidden = offset >= total || total === 0;
     endOfList.hidden = total === 0 || offset < total;
@@ -275,7 +284,7 @@ async function loadProducts(reset = false, batchLimit = reset ? FIRST_PAGE_SIZE 
     console.error(error);
     grid.innerHTML = '';
     resultCount.textContent = '제품을 불러오지 못했습니다.';
-    empty.textContent = 'SQLite 서버에 연결할 수 없습니다. server.py를 실행해 주세요.';
+    setLoading(false);
     empty.hidden = false;
     loadMore.hidden = true;
     endOfList.hidden = true;

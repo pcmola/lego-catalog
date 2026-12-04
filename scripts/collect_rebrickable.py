@@ -78,11 +78,15 @@ def main():
     themes = [(item['id'], item['parent_id'], item['name']) for item in api_pages('themes/', key)]
     time.sleep(REQUEST_INTERVAL)
     print('세트 수집 중 (Rebrickable API, 초당 약 1회 요청)', flush=True)
-    sets = [
-        (item['set_num'], item['name'], item['year'], item['theme_id'], item['num_parts'],
-         item.get('set_img_url'), item.get('set_url'), item.get('last_modified_dt'))
-        for item in api_pages('sets/', key)
-    ]
+    # The API can occasionally repeat a set across pagination boundaries.
+    # Keep the last record so the temporary DB always satisfies the primary key.
+    sets_by_number = {}
+    for item in api_pages('sets/', key):
+        sets_by_number[item['set_num']] = (
+            item['set_num'], item['name'], item['year'], item['theme_id'], item['num_parts'],
+            item.get('set_img_url'), item.get('set_url'), item.get('last_modified_dt')
+        )
+    sets = list(sets_by_number.values())
     print('묶음 구성 내려받는 중 (Rebrickable 다운로드 CSV)', flush=True)
     inventories = [(int(row['id']), int(row['version']), row['set_num']) for row in download_csv('inventories')]
     inventory_sets = [(int(row['inventory_id']), row['set_num'], int(row['quantity'])) for row in download_csv('inventory_sets')]
