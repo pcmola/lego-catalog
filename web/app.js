@@ -231,7 +231,6 @@ async function loadProducts(reset = false, batchLimit = reset ? FIRST_PAGE_SIZE 
     resultCount.textContent = '검색 조건을 적용하는 중...';
     setLoading(true);
     empty.hidden = true;
-    empty.hidden = false;
     loadMore.hidden = true;
     endOfList.hidden = true;
   }
