@@ -106,6 +106,7 @@ BRICKLINK_TOKEN_SECRET=
 ## 시스템 구성
 
 ```mermaid
+%%{init: {"htmlLabels": false, "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 500}}}%%
 flowchart LR
     subgraph Client["🖥️ 브라우저"]
         UI["index.html · app.js<br/>목록 · 검색 · 필터"]
@@ -151,6 +152,7 @@ flowchart LR
 검색은 **LLM 검색어 확장(Query Expansion)**, **키워드 매칭**, **임베딩 의미 검색**을 합친 하이브리드 검색입니다. 직접 관리하는 동의어 사전은 없고, 한국어 검색어는 LLM이 영어 표현으로 풀어 줍니다.
 
 ```mermaid
+%%{init: {"htmlLabels": false, "markdownAutoWrap": false, "flowchart": {"htmlLabels": false, "wrappingWidth": 500}}}%%
 flowchart TD
     Q(["🔎 검색어 입력<br/>예: 게임 관련 제품 알려줘"]) --> Debounce["입력이 0.5초 멈추거나 Enter"]
     Debounce --> Clean["불용어 제거 (제품, 알려줘 …)<br/>완성되지 않은 자음·모음 제거 (ㅇㄹ …)"]
@@ -246,17 +248,17 @@ DELETE FROM search_expansions; DELETE FROM query_embeddings;  -- 검색어 캐�
 ## 데이터 흐름
 
 ```mermaid
-%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"wrappingWidth": 400, "padding": 14}}}%%
+%%{init: {"htmlLabels": false, "markdownAutoWrap": false, "themeVariables": {"fontSize": "18px"}, "flowchart": {"htmlLabels": false, "wrappingWidth": 500, "padding": 14}}}%%
 flowchart TB
-    API(["Rebrickable API v3<br/>세트 · 테마 · 이미지 URL"]) -->|scripts/collect_rebrickable.py| RB[("data/rebrickable.db")]
-    CSV(["Rebrickable 다운로드 CSV<br/>inventories · inventory_sets"]) -->|scripts/collect_rebrickable.py| RB
-    RB -->|scripts/merge_rebrickable.py| JSON["data/products.json"]
-    RB -->|"scripts/download_images.py<br/>공식 이미지 URL 우선,<br/>없으면 Brickset"| Images["data/images/"]
+    API(["Rebrickable API v3<br/>세트 · 테마 · 이미지 URL"]) -->|collect_rebrickable.py| RB[("data/rebrickable.db")]
+    CSV(["Rebrickable 다운로드 CSV<br/>inventories · inventory_sets"]) -->|collect_rebrickable.py| RB
+    RB -->|merge_rebrickable.py| JSON["data/products.json"]
+    RB -->|"download_images.py<br/>공식 이미지 URL 우선,<br/>없으면 Brickset"| Images["data/images/"]
     Images --> JSON
     JSON -->|"server.py 시작 시<br/>JSON이 DB보다 최신이면<br/>재생성"| DB[("data/catalog.db<br/>products")]
-    BL(["BrickLink<br/>제품 페이지"]) -->|scripts/validate_bricklink.py| Visible["visible_yn"]
+    BL(["BrickLink<br/>제품 페이지"]) -->|validate_bricklink.py| Visible["visible_yn"]
     Visible --> DB
-    LG(["LEGO.com<br/>조립설명서 페이지"]) -->|scripts/check_instructions.py| Instr["instructions_yn"]
+    LG(["LEGO.com<br/>조립설명서 페이지"]) -->|check_instructions.py| Instr["instructions_yn"]
     Instr --> DB
     RB -->|"server.py 시작 시"| Bundle["bundle_sets<br/>image_source<br/>root_theme"]
     Bundle --> DB
