@@ -246,13 +246,14 @@ DELETE FROM search_expansions; DELETE FROM query_embeddings;  -- 검색어 캐�
 ## 데이터 흐름
 
 ```mermaid
-flowchart LR
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"wrappingWidth": 400, "padding": 14}}}%%
+flowchart TB
     API(["Rebrickable API v3<br/>세트 · 테마 · 이미지 URL"]) -->|scripts/collect_rebrickable.py| RB[("data/rebrickable.db")]
     CSV(["Rebrickable 다운로드 CSV<br/>inventories · inventory_sets"]) -->|scripts/collect_rebrickable.py| RB
     RB -->|scripts/merge_rebrickable.py| JSON["data/products.json"]
-    RB -->|"scripts/download_images.py<br/>공식 이미지 URL 우선, 없으면 Brickset"| Images["data/images/"]
+    RB -->|"scripts/download_images.py<br/>공식 이미지 URL 우선,<br/>없으면 Brickset"| Images["data/images/"]
     Images --> JSON
-    JSON -->|"server.py 시작 시<br/>JSON이 DB보다 최신이면 재생성"| DB[("data/catalog.db<br/>products")]
+    JSON -->|"server.py 시작 시<br/>JSON이 DB보다 최신이면<br/>재생성"| DB[("data/catalog.db<br/>products")]
     BL(["BrickLink<br/>제품 페이지"]) -->|scripts/validate_bricklink.py| Visible["visible_yn"]
     Visible --> DB
     LG(["LEGO.com<br/>조립설명서 페이지"]) -->|scripts/check_instructions.py| Instr["instructions_yn"]
